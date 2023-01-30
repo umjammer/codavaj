@@ -1919,7 +1919,7 @@ logger.finer("lang: " + rb.getLocale().getLanguage());
     /** check an url (including local path) is exist or not */
     private static boolean exists(String url) {
         URI uri;
-        if (!url.startsWith("http:")) {
+        if (!url.startsWith("http:") && !url.startsWith("https:")) {
             return Files.exists(Paths.get(url));
         } else {
             try {
@@ -1939,7 +1939,7 @@ logger.finer("lang: " + rb.getLocale().getLanguage());
      */
     private static InputSource getInputSource(String url) throws IOException {
         URI uri = null;
-        if (!url.startsWith("http:")) {
+        if (!url.startsWith("http:") && !url.startsWith("https:")) {
             uri = Paths.get(url).toUri();
         } else {
             uri = URI.create(url);
