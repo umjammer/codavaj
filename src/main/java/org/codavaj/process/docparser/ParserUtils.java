@@ -18,6 +18,7 @@ package org.codavaj.process.docparser;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
@@ -56,6 +57,7 @@ import org.dom4j.io.XMLWriter;
 import org.dom4j.tree.DefaultText;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import vavi.util.Debug;
 
 import static com.rainerhahnekamp.sneakythrow.Sneaky.sneaked;
 
@@ -2077,6 +2079,8 @@ e.printStackTrace();
             Document allConstants = loadHtmlAsDom(getInputSource(allConstantsFilename));
 
             determineConstants(allConstants, maps, lenient);
+        } catch (FileNotFoundException e) {
+Debug.println("accept not found???"); // TODO
         } catch (SAXException e) {
             throw new IllegalStateException(e);
         }
