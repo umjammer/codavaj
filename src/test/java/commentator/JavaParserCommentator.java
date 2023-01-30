@@ -46,7 +46,7 @@ public class JavaParserCommentator {
     public TypeFactory analyze(String javadocdir, List<String> externalLinks) throws Exception {
 Debug.println("analyze start: " + packageFilter);
         DocParser dp = new DocParser();
-        dp.setJavadocClassName(packageFilter + "(\\.[\\w]+)*\\.[A-Z]\\w+$");
+        dp.setJavadocClassName(packageFilter + "([\\w]+\\.)*[A-Z]\\w+$");
         dp.setJavadocDirName(javadocdir);
         dp.setExternalLinks(externalLinks);
         dp.addProgressListener(System.err::println);

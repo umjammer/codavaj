@@ -161,6 +161,10 @@ TODO
 
     <profile>
       <id>comment</id>
+      <properties>
+        <comment.external>https://docs.oracle.com/javase/jp/8/docs/api/</comment.external>
+        <comment.package>(\w+)+</comment.package>
+      </properties>
       <build>
         <plugins>
           <plugin>
@@ -181,16 +185,60 @@ TODO
                         <path refid="maven.test.classpath"/>
                       </classpath>
                       <jvmarg value="-Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties" />
+                      <arg value="${comment.javadoc}" /> <!-- javadocDir -->
+                      <arg value="${comment.external}" /> <!-- externalLink -->
+                      <arg value="${comment.source}" /> <!-- sourceDir -->
+                      <arg value="${comment.out}" /> <!-- outputDir -->
+                      <arg value="${comment.package}" /> <!-- packageFilter -->
+                    </java>
+                  </target>
+                </configuration>
+              </execution>
+              <execution>
+                <id>rewrite</id>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <java classname="commentator.RewriteCommentator" fork="true">
+                      <classpath>
+                        <path refid="maven.compile.classpath"/>
+                        <path refid="maven.test.classpath"/>
+                      </classpath>
+                      <jvmarg value="-Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties" />
                       <jvmarg line="--add-exports jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED" />
                       <jvmarg line="--add-exports jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED" />
                       <jvmarg line="--add-exports jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED" />
                       <jvmarg line="--add-exports jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED" />
                       <jvmarg line="--add-exports jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED" />
-                      <arg value="${user.home}/src/java/jsapi/tmp/javadoc" /> <!-- javadocDir -->
-                      <arg value="https://docs.oracle.com/javase/jp/8/docs/api/" /> <!-- externalLink -->
-                      <arg value="${user.home}/src/java/jsapi/src/main/java" /> <!-- sourceDir -->
-                      <arg value="${user.home}/src/java/jsapi/tmp/src" /> <!-- outputDir -->
-                      <arg value="javax\.speech" /> <!-- packageFilter -->
+                      <arg value="${comment.javadoc}" /> <!-- javadocDir -->
+                      <arg value="${comment.external}" /> <!-- externalLink -->
+                      <arg value="${comment.source}" /> <!-- sourceDir -->
+                      <arg value="${comment.out}" /> <!-- outputDir -->
+                      <arg value="${comment.package}" /> <!-- packageFilter -->
+                    </java>
+                  </target>
+                </configuration>
+              </execution>
+              <execution>
+                <id>jdt</id>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <java classname="commentator.JdtCommentator" fork="true">
+                      <classpath>
+                        <path refid="maven.compile.classpath"/>
+                        <path refid="maven.test.classpath"/>
+                      </classpath>
+                      <jvmarg value="-Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties" />
+                      <arg value="${comment.javadoc}" /> <!-- javadocDir -->
+                      <arg value="${comment.external}" /> <!-- externalLink -->
+                      <arg value="${comment.source}" /> <!-- sourceDir -->
+                      <arg value="${comment.out}" /> <!-- outputDir -->
+                      <arg value="${comment.package}" /> <!-- packageFilter -->
                     </java>
                   </target>
                 </configuration>
@@ -207,12 +255,13 @@ TODO
                         <path refid="maven.compile.classpath"/>
                         <path refid="maven.test.classpath"/>
                       </classpath>
+                      <jvmarg value="-ea" />
                       <jvmarg value="-Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties" />
-                      <arg value="${user.home}/src/java/jsapi/tmp/javadoc" /> <!-- javadocDir -->
-                      <arg value="https://docs.oracle.com/javase/jp/8/docs/api/" /> <!-- externalLink -->
-                      <arg value="${user.home}/src/java/jsapi/src/main/java" /> <!-- sourceDir -->
-                      <arg value="${user.home}/src/java/jsapi/tmp/src" /> <!-- outputDir -->
-                      <arg value="javax\.speech" /> <!-- packageFilter -->
+                      <arg value="${comment.javadoc}" /> <!-- javadocDir -->
+                      <arg value="${comment.external}" /> <!-- externalLink -->
+                      <arg value="${comment.source}" /> <!-- sourceDir -->
+                      <arg value="${comment.out}" /> <!-- outputDir -->
+                      <arg value="${comment.package}" /> <!-- packageFilter -->
                     </java>
                   </target>
                 </configuration>
