@@ -23,5 +23,3 @@ public interface Test5 {
     void method5();
 
 }
-
-/* */

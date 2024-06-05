@@ -46,5 +46,3 @@ public class Test2<T> extends Test1 implements Test5 {
     public void method5() {
     }
 }
-
-/* */

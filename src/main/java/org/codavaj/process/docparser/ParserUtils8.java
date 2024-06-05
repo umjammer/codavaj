@@ -277,7 +277,7 @@ logger.log(Level.WARNING, "ignore 5: " + node.asXML());
                 combinedText.append(convertNodesToString(n));
             }
             String text = combinedText.toString().trim().replaceFirst("^.+\\s*" + keyword + "\\s+([\\w_\\$\\.\\<\\>]+)\\s*.*$", "$1");
-            if (text.length() > 0) {
+            if (!text.isEmpty()) {
                 String typeName = fqnm.toFullyQualifiedName(t, text);
                 t.setSuperType(typeName);
             }

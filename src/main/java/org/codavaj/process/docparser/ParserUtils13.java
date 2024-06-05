@@ -31,5 +31,3 @@ public class ParserUtils13 extends ParserUtils12 {
         return versionComparator.compare(version, "13.0.0") >= 0;
     }
 }
-
-/* */

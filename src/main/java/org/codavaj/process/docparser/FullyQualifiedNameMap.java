@@ -101,5 +101,3 @@ public class FullyQualifiedNameMap extends HashMap<String, String> {
         }
     }
 }
-
-/* */

@@ -30,5 +30,3 @@ public @interface Test4 {
      */
     int field2() default 10;
 }
-
-/* */
