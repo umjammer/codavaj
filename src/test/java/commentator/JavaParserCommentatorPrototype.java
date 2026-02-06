@@ -12,10 +12,6 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.codavaj.process.docparser.DocParser;
-import org.codavaj.type.Type;
-import org.codavaj.type.TypeFactory;
-
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
@@ -24,8 +20,11 @@ import com.github.javaparser.ast.body.EnumDeclaration;
 import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
-import com.github.javaparser.ast.comments.JavadocComment;
+import com.github.javaparser.ast.comments.TraditionalJavadocComment;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
+import org.codavaj.process.docparser.DocParser;
+import org.codavaj.type.Type;
+import org.codavaj.type.TypeFactory;
 
 
 /**
@@ -100,7 +99,7 @@ System.err.println("SK: " + source);
 //                            System.out.println("NEW:");
 //                            System.out.println(s);
 
-                        n.setComment(new JavadocComment(t.getInnerCommentAsString().get()));
+                        n.setComment(new TraditionalJavadocComment(t.getInnerCommentAsString().get()));
 System.err.println("RC: " + "CLASS: " + n.getNameAsString());
                     }));
                     super.visit(n, arg);
@@ -122,7 +121,7 @@ System.err.println("RC: " + "CLASS: " + n.getNameAsString());
 //                                    System.out.println("NEW:");
 //                                    System.out.println(s);
 
-                                n.setComment(new JavadocComment(f.getInnerCommentAsString().get()));
+                                n.setComment(new TraditionalJavadocComment(f.getInnerCommentAsString().get()));
                                 System.err.println("RC: " + "FIELD: " + v.getName());
                             }));
                         } else if (n.getParentNode().get() instanceof EnumDeclaration) {
@@ -132,7 +131,7 @@ System.err.println("RC: " + "CLASS: " + n.getNameAsString());
 //                                    System.out.println("NEW:");
 //                                    System.out.println(s);
 
-                                n.setComment(new JavadocComment(f.getInnerCommentAsString().get()));
+                                n.setComment(new TraditionalJavadocComment(f.getInnerCommentAsString().get()));
                                 System.err.println("RC: " + "ENUM: " + v.getName());
                             }));
                         }
@@ -156,7 +155,7 @@ System.err.println("RC: " + "CLASS: " + n.getNameAsString());
 //                                System.out.println("NEW:");
 //                                System.out.println(s);
 
-                            n.setComment(new JavadocComment(m.getInnerCommentAsString().get()));
+                            n.setComment(new TraditionalJavadocComment(m.getInnerCommentAsString().get()));
                             System.err.println("RC: " + "METHOD: " + getSignatureString(n));
                         }));
                     } else if (n.getParentNode().get() instanceof EnumDeclaration) {
@@ -165,7 +164,7 @@ System.err.println("RC: " + "CLASS: " + n.getNameAsString());
 //                                System.out.println("NEW:");
 //                                System.out.println(s);
 
-                            n.setComment(new JavadocComment(m.getInnerCommentAsString().get()));
+                            n.setComment(new TraditionalJavadocComment(m.getInnerCommentAsString().get()));
                             System.err.println("RC: " + "METHOD: " + getSignatureString(n));
                         }));
                     }
@@ -188,7 +187,7 @@ System.err.println("RC: " + "CLASS: " + n.getNameAsString());
 //                                System.out.println("NEW:");
 //                                System.out.println(s);
 
-                            n.setComment(new JavadocComment(m.getInnerCommentAsString().get()));
+                            n.setComment(new TraditionalJavadocComment(m.getInnerCommentAsString().get()));
                             System.err.println("RC: " + "CONSTRUCTOR: " + getSignatureString(n));
                         }));
                     } else if (n.getParentNode().get() instanceof EnumDeclaration) {
@@ -197,7 +196,7 @@ System.err.println("RC: " + "CLASS: " + n.getNameAsString());
 //                                System.out.println("NEW:");
 //                                System.out.println(s);
 
-                            n.setComment(new JavadocComment(m.getInnerCommentAsString().get()));
+                            n.setComment(new TraditionalJavadocComment(m.getInnerCommentAsString().get()));
                             System.err.println("RC: " + "CONSTRUCTOR: " + getSignatureString(n));
                         }));
                     }
