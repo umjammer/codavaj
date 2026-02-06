@@ -1,11 +1,19 @@
 [![Releases](https://jitpack.io/v/umjammer/codavaj.svg)](https://jitpack.io/#umjammer/codavaj)
-[![Actions Status](https://github.com/umjammer/codavaj/actions/workflows/maven.yml/badge.svg)](https://github.com/umjammer/codavaj/actions)
+[![Java CI](https://github.com/umjammer/codavaj/actions/workflows/maven.yml/badge.svg)](https://github.com/umjammer/codavaj/actions/workflows/maven.yml)
 [![CodeQL](https://github.com/umjammer/codavaj/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/umjammer/codavaj/actions/workflows/codeql-analysis.yml)
-![Java](https://img.shields.io/badge/Java-8-b07219)
+![Java](https://img.shields.io/badge/Java-17-b07219)
 
-# CODAVAJ ( javadoc in reverse )
+# CODAVAJ
 
-## Convert Javadoc to Java Source
+<img alt="logo" src="https://github.com/umjammer/codavaj/assets/493908/ef56b6d5-1c11-4859-a780-94f80643fa2d" width="100" /> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<sub>codavaj is anadrome of javadoc</sub>
+
+## Install
+
+* https://jitpack.io/#umjammer/codavaj
+
+## Usage
+
+### Convert Javadoc to Java Source
 
 to convert javadoc tree into java source<br/>
 (external references to Sun's standard javadocs are automatically resolved 
@@ -15,7 +23,7 @@ i.e. `http://java.sun.com/j2se/1.5.0/docs/api/`)
 codavaj.cmd codavaj <javadoc-dir> <javasource-dir> {<external-link-url>}*
 ```
 
-### i.e.
+#### i.e.
 
 ```shell
  $ # from LOCAL javadoc
@@ -26,7 +34,7 @@ codavaj.cmd codavaj <javadoc-dir> <javasource-dir> {<external-link-url>}*
  $ codavaj.cmd codavaj http://jumpi.sourceforge.net/javadoc/j2se tmp/jumpi/src
 ```
 
-## Cooperate with Java Parser
+### Cooperate with Java Parser
 
 | **parser** | **set javadoc to (decompiled) source** | **rename argument names as javadoc documented** | **code**                                                                                                   |            **output**            |
 |:-----------|:--------------------------------------:|:-----------------------------------------------:|------------------------------------------------------------------------------------------------------------|:--------------------------------:|
@@ -35,7 +43,7 @@ codavaj.cmd codavaj <javadoc-dir> <javasource-dir> {<external-link-url>}*
 | [JDT](https://www.eclipse.org/jdt/) |                   ✅                    | 🚫 | [📄](https://github.com/umjammer/codavaj/blob/master/src/test/java/commentator/JgtCommentator.java)        | little bit worse than JavaParser |
 | [spoon](https://github.com/INRIA/spoon) |                   ✅                    | 🚫 | [📄](https://github.com/umjammer/codavaj/blob/master/src/test/java/commentator/SpoonCommentator.java)     |         formats are gone         |
 
-### Example
+#### Example
 
 ```shell
  $ # install codavaj
@@ -53,7 +61,7 @@ codavaj.cmd codavaj <javadoc-dir> <javasource-dir> {<external-link-url>}*
  $ cd $HOME/src/java/javax-speech
  $ mkdir -p src/main/java
  $ mkdir -p tmp/src
- $ (pushd ~/src/java/codavaj; mvn -P comment test-compile antrun:run@javaParser \
+ $ (pushd $HOME/src/java/codavaj; mvn -P comment test-compile antrun:run@javaParser \
    -Dcomment.javadoc=https://docs.oracle.com/cd/E17802_01/products/products/java-media/speech/forDevelopers/jsapi-doc \
    -Dcomment.source=$HOME/src/java/javax-speech/src/main/java \
    -Dcomment.out=$HOME/src/java/javax-speech/tmp/src \
@@ -63,7 +71,7 @@ codavaj.cmd codavaj <javadoc-dir> <javasource-dir> {<external-link-url>}*
  $ pushd src/main/java; patch -p 2 < ../../../tmp/c.patch; popd   
 ```
 
-## known issues
+### known issues
 
  * codavaj does not introduce default constructor's if they weren't found
    in the javadoc. This leads to compile problems if there are subclasses
@@ -82,6 +90,10 @@ codavaj.cmd codavaj <javadoc-dir> <javasource-dir> {<external-link-url>}*
  * code tag
  * ol, ul, li tag
 
+## References
+
+ * https://docs.openrewrite.org/
+
 ## TODO
 
  * ~~javadoc 1.8~~
@@ -90,3 +102,7 @@ codavaj.cmd codavaj <javadoc-dir> <javasource-dir> {<external-link-url>}*
  * ~~en test case~~
  * https://github.com/HtmlUnit/htmlunit-neko
    * https://github.com/HtmlUnit/htmlunit-neko/security/advisories/GHSA-6jmm-mp6w-4rrg
+     TODO
+ * use vavi-util-screenscraping?
+ * interface default
+ * ~~Spoon~~
