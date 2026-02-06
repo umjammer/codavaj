@@ -36,6 +36,7 @@ import java.util.NoSuchElementException;
 import java.util.ResourceBundle;
 import java.util.ServiceLoader;
 import java.util.StringTokenizer;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.logging.Level;
@@ -192,9 +193,46 @@ logger.fine("unhandled tag: " + text);
 logger.fine("ignore 3: " + dd.asXML());
                 return;
             }
-            replaceA(((Element) dd), true); // TODO no need to replace?
+            replaceAforSee(((Element) dd));
             text = tidyText(dd, true);
-            break;
+Debug.printf("--- %s", text);
+
+//--- somehow works
+//            String[] lines = text.split(", ");
+//            Arrays.stream(lines).forEach(l -> commentText.add("@see " + l));
+//---
+
+//--- problems ---
+            StringBuilder stack = new StringBuilder();
+            AtomicBoolean methodArgumentsStart = new AtomicBoolean();
+            String[] lines = text.split(", "); // TODO split method argument separator also
+            Arrays.stream(lines).forEach(l -> {
+Debug.printf("@@@: %s, %s, %s", l, methodArgumentsStart.get(), stack);
+                if (l.contains("(")) {
+                    if (!l.contains(")")) {
+                        assert stack.isEmpty() : "stack is not empty";
+                        assert !methodArgumentsStart.get() : "flag is true";
+                        methodArgumentsStart.set(true);
+                        stack.append(l);
+                        return;
+                    }
+                }
+                if (methodArgumentsStart.get()) {
+                    assert !stack.isEmpty() : "stack is empty";
+                    stack.append(l);
+                    return;
+                }
+                if (l.contains(")")) {
+                    stack.append(l);
+                    commentText.add("@see " + stack);
+                    stack.setLength(0);
+                    methodArgumentsStart.set(false);
+                    return;
+                }
+                commentText.add("@see " + l);
+            });
+//--- problems ---
+            return;
         case "return":
             replaceA(((Element) dd), true);
             text = tidyText(dd, true);
@@ -224,7 +262,7 @@ logger.fine("ignore 3: " + dd.asXML());
         return j;
     }
 
-    /** Processes A */
+    /** A tag to "@link" */
     private String processA(Node a) {
 logger.fine("A: " + a.asXML());
         String href = a.valueOf("@href");
@@ -234,6 +272,19 @@ logger.fine("A: " + a.asXML());
             return "{@link " + link.replace("$", ".") + "}";
         } else {
             return a.asXML().replaceAll("^\\s*", "").replaceAll("\\s*$", "");
+        }
+    }
+
+    /** A tag to for "@see" */
+    private String processAforSee(Node a) {
+logger.fine("A: " + a.asXML());
+        String href = a.valueOf("@href");
+        if ((href.startsWith("http") || href.startsWith("../")) &&
+                href.replace(".html#", ".").contains(a.getText().replaceAll("\\([\\w$_\\.,\\s\\[\\]]*\\)", ""))) {
+            String link = hrefToLink(href);
+            return link.replace("$", ".");
+        } else {
+            return href;
         }
     }
 
@@ -360,7 +411,8 @@ logger.finer("index: " + index);
 logger.finer("before: " + before.asXML());
                         if (before.getNodeType() == Node.TEXT_NODE && (
                             before.getText().contains(rb.getString("token.comment.exclude.1")) ||
-                            before.getText().contains(rb.getString("token.comment.exclude.2")))) {
+                            before.getText().contains(rb.getString("token.comment.exclude.2"))
+                        )) {
                             ignore = true;
 logger.finer("ignore 1.0: " + before.getText() + node.asXML());
                         }
@@ -373,8 +425,40 @@ logger.finer("ignore 1.0: " + before.getText() + node.asXML());
                     }
                 } else {
                     if (recursive) {
-                        replaceA(((Element) node), true);
+                        replaceA((Element) node, true);
                     }
+                }
+            }
+        }
+        return nodes;
+    }
+
+    /** replace a tag fot @see tag */
+    protected List<Node> replaceAforSee(Element element) {
+        List<Node> nodes = element.content();
+        for (Node node : nodes) {
+            if (node.getNodeType() == Node.ELEMENT_NODE) {
+                boolean ignore = false;
+                if ("A".equals(node.getName())) {
+                    int index = nodes.indexOf(node);
+                    logger.finer("index: " + index);
+                    if (index > 0) {
+                        Node before = nodes.get(index - 1);
+                        logger.finer("before: " + before.asXML());
+                        if (before.getNodeType() == Node.TEXT_NODE && (
+                                before.getText().contains(rb.getString("token.comment.exclude.1")) ||
+                                before.getText().contains(rb.getString("token.comment.exclude.2"))
+                        )) {
+                            ignore = true;
+                            logger.finer("ignore 1.0: " + before.getText() + node.asXML());
+                        }
+                    }
+                    if (!ignore) {
+                        String string = processAforSee(node);
+                        nodes.set(nodes.indexOf(node), new DefaultText(string));
+                    }
+                } else {
+                    replaceAforSee((Element) node);
                 }
             }
         }
