@@ -364,17 +364,7 @@
       <artifactId>dom4j</artifactId>
       <version>2.2.0</version>
     </dependency>
-    <dependency>
-      <groupId>net.sourceforge.nekohtml</groupId>
-      <artifactId>nekohtml</artifactId>
-      <version>1.9.16</version> <!-- TODO 1.9.22 causes error for v6 parser-->
-      <exclusions>
-        <exclusion>
-          <groupId>xerces</groupId>
-          <artifactId>xercesImpl</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
+    <!-- nekohtml is discontinued; its 1.9.22 source tree is vendored under org.cyberneko.html -->
     <dependency>
       <groupId>org.apache.ant</groupId>
       <artifactId>ant</artifactId>
