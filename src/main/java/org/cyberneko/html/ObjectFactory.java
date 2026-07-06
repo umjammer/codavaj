@@ -227,12 +227,19 @@ class ObjectFactory {
      * the context ClassLoader.
      */
     static ClassLoader findClassLoader() throws ConfigurationError {
-        SecuritySupport ss = SecuritySupport.getInstance();
-
         // Figure out which ClassLoader to use for loading the provider
         // class.  If there is a Context ClassLoader then use it.
-        ClassLoader context = ss.getContextClassLoader();
-        ClassLoader system = ss.getSystemClassLoader();
+        ClassLoader context = null;
+        try {
+            context = Thread.currentThread().getContextClassLoader();
+        } catch (SecurityException ex) {
+        }
+
+        ClassLoader system = null;
+        try {
+            system = ClassLoader.getSystemClassLoader();
+        } catch (SecurityException ex) {
+        }
 
         ClassLoader chain = system;
         while (true) {
@@ -257,7 +264,12 @@ class ObjectFactory {
                     if (chain == null) {
                         break;
                     }
-                    chain = ss.getParentClassLoader(chain);
+                    ClassLoader parent = null;
+                    try {
+                        parent = chain.getParent();
+                    } catch (SecurityException ex) {
+                    }
+                    chain = (parent == chain) ? null : parent;
                 }
 
                 // Assert: Current ClassLoader not in chain of
@@ -272,7 +284,12 @@ class ObjectFactory {
 
             // Check for any extension ClassLoaders in chain up to
             // boot ClassLoader
-            chain = ss.getParentClassLoader(chain);
+            ClassLoader parent = null;
+            try {
+                parent = chain.getParent();
+            } catch (SecurityException ex) {
+            }
+            chain = (parent == chain) ? null : parent;
         }
 
         // Assert: Context ClassLoader not in chain of
@@ -304,17 +321,6 @@ class ObjectFactory {
             throws ClassNotFoundException, ConfigurationError {
         //throw security exception if the calling thread is not allowed to access the package
         //restrict the access to package as speicified in java.security policy
-        SecurityManager security = System.getSecurityManager();
-        try {
-            if (security != null) {
-                int lastDot = className.lastIndexOf(".");
-                String packageName = className;
-                if (lastDot != -1) packageName = className.substring(0, lastDot);
-                security.checkPackageAccess(packageName);
-            }
-        } catch (SecurityException e) {
-            throw e;
-        }
         Class<?> providerClass;
         if (cl == null) {
             // XXX Use the bootstrap ClassLoader.  There is no way to
@@ -357,21 +363,28 @@ class ObjectFactory {
      * @return instance of provider class if found or null
      */
     private static Object findJarServiceProvider(String factoryId) throws ConfigurationError {
-        SecuritySupport ss = SecuritySupport.getInstance();
         String serviceId = "META-INF/services/" + factoryId;
         InputStream is = null;
 
         // First try the Context ClassLoader
         ClassLoader cl = findClassLoader();
 
-        is = ss.getResourceAsStream(cl, serviceId);
+        if (cl == null) {
+            is = ClassLoader.getSystemResourceAsStream(serviceId);
+        } else {
+            is = cl.getResourceAsStream(serviceId);
+        }
 
         // If no provider found then try the current ClassLoader
         if (is == null) {
             ClassLoader current = ObjectFactory.class.getClassLoader();
             if (cl != current) {
                 cl = current;
-                is = ss.getResourceAsStream(cl, serviceId);
+                if (cl == null) {
+                    is = ClassLoader.getSystemResourceAsStream(serviceId);
+                } else {
+                    is = cl.getResourceAsStream(serviceId);
+                }
             }
         }
 
