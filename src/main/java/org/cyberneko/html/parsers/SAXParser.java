@@ -1,6 +1,6 @@
-/* 
+/*
  * Copyright 2002-2009 Andy Clark, Marc Guillemot
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,15 +19,14 @@ package org.cyberneko.html.parsers;
 import org.apache.xerces.parsers.AbstractSAXParser;
 import org.cyberneko.html.HTMLConfiguration;
 
+
 /**
  * A SAX parser for HTML documents.
  *
  * @author Andy Clark
- *
  * @version $Id: SAXParser.java,v 1.4 2005/02/14 03:56:54 andyc Exp $
  */
-public class SAXParser
-    extends AbstractSAXParser {
+public class SAXParser extends AbstractSAXParser {
 
     //
     // Constructors
@@ -36,6 +35,5 @@ public class SAXParser
     /** Default constructor. */
     public SAXParser() {
         super(new HTMLConfiguration());
-    } // <init>()
-
-} // class SAXParser
+    }
+}

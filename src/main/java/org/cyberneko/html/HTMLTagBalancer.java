@@ -1,6 +1,6 @@
-/* 
+/*
  * Copyright 2002-2009 Andy Clark, Marc Guillemot
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -37,7 +37,8 @@ import org.apache.xerces.xni.parser.XMLDocumentSource;
 import org.cyberneko.html.HTMLElements.Element;
 import org.cyberneko.html.filters.NamespaceBinder;
 import org.cyberneko.html.xercesbridge.XercesBridge;
-                      
+
+
 /**
  * Balances tags in an HTML document. This component receives document events
  * and tries to correct many common mistakes that human (and computer) HTML
@@ -64,15 +65,12 @@ import org.cyberneko.html.xercesbridge.XercesBridge;
  * <li>http://cyberneko.org/html/properties/balance-tags/current-stack
  * </ul>
  *
- * @see HTMLElements
- *
  * @author Andy Clark
  * @author Marc Guillemot
- *
  * @version $Id: HTMLTagBalancer.java,v 1.20 2005/02/14 04:06:22 andyc Exp $
+ * @see HTMLElements
  */
-public class HTMLTagBalancer
-    implements XMLDocumentFilter, HTMLComponent {
+public class HTMLTagBalancer implements XMLDocumentFilter, HTMLComponent {
 
     //
     // Constants
@@ -100,22 +98,22 @@ public class HTMLTagBalancer
 
     /** Recognized features. */
     private static final String[] RECOGNIZED_FEATURES = {
-        NAMESPACES,
-        AUGMENTATIONS,
-        REPORT_ERRORS,
-        DOCUMENT_FRAGMENT_DEPRECATED,
-        DOCUMENT_FRAGMENT,
-        IGNORE_OUTSIDE_CONTENT,
+            NAMESPACES,
+            AUGMENTATIONS,
+            REPORT_ERRORS,
+            DOCUMENT_FRAGMENT_DEPRECATED,
+            DOCUMENT_FRAGMENT,
+            IGNORE_OUTSIDE_CONTENT,
     };
 
     /** Recognized features defaults. */
     private static final Boolean[] RECOGNIZED_FEATURES_DEFAULTS = {
-        null,
-        null,
-        null,
-        null,
-        Boolean.FALSE,
-        Boolean.FALSE,
+            null,
+            null,
+            null,
+            null,
+            Boolean.FALSE,
+            Boolean.FALSE,
     };
 
     // properties
@@ -125,7 +123,7 @@ public class HTMLTagBalancer
 
     /** Modify HTML attribute names: { "upper", "lower", "default" }. */
     protected static final String NAMES_ATTRS = "http://cyberneko.org/html/properties/names/attrs";
-    
+
     /** Error reporter. */
     protected static final String ERROR_REPORTER = "http://cyberneko.org/html/properties/error-reporter";
 
@@ -137,18 +135,18 @@ public class HTMLTagBalancer
 
     /** Recognized properties. */
     private static final String[] RECOGNIZED_PROPERTIES = {
-        NAMES_ELEMS,
-        NAMES_ATTRS,
-        ERROR_REPORTER,
-        FRAGMENT_CONTEXT_STACK,
+            NAMES_ELEMS,
+            NAMES_ATTRS,
+            ERROR_REPORTER,
+            FRAGMENT_CONTEXT_STACK,
     };
 
     /** Recognized properties defaults. */
     private static final Object[] RECOGNIZED_PROPERTIES_DEFAULTS = {
-        null,
-        null,
-        null,
-        null,
+            null,
+            null,
+            null,
+            null,
     };
 
     // modify HTML names
@@ -168,8 +166,7 @@ public class HTMLTagBalancer
     // static vars
 
     /** Synthesized event info item. */
-    protected static final HTMLEventInfo SYNTHESIZED_ITEM = 
-        new HTMLEventInfo.SynthesizedItem();
+    protected static final HTMLEventInfo SYNTHESIZED_ITEM = new HTMLEventInfo.SynthesizedItem();
 
     //
     // Data
@@ -182,7 +179,7 @@ public class HTMLTagBalancer
 
     /** Include infoset augmentations. */
     protected boolean fAugmentations;
-    
+
     /** Report errors. */
     protected boolean fReportErrors;
 
@@ -234,11 +231,11 @@ public class HTMLTagBalancer
     /** True if root element has been seen. */
     protected boolean fSeenRootElement;
 
-    /** 
-     * True if seen the end of the document element. In other words, 
-     * this variable is set to false <em>until</em> the end &lt;/HTML&gt; 
-     * tag is seen (or synthesized). This is used to ensure that 
-     * extraneous events after the end of the document element do not 
+    /**
+     * True if seen the end of the document element. In other words,
+     * this variable is set to false <em>until</em> the end &lt;/HTML&gt;
+     * tag is seen (or synthesized). This is used to ensure that
+     * extraneous events after the end of the document element do not
      * make the document stream ill-formed.
      */
     protected boolean fSeenRootElementEnd;
@@ -276,8 +273,8 @@ public class HTMLTagBalancer
     /**
      * Stack of elements determining the context in which a document fragment should be parsed
      */
-	private QName[] fragmentContextStack_ = null;
-	private int fragmentContextStackSize_ = 0; // not 0 only when a fragment is parsed and fragmentContextStack_ is set
+    private QName[] fragmentContextStack_ = null;
+    private int fragmentContextStackSize_ = 0; // not 0 only when a fragment is parsed and fragmentContextStack_ is set
 
     private final List<ElementEntry> endElementsBuffer_ = new ArrayList<>();
 
@@ -294,7 +291,7 @@ public class HTMLTagBalancer
             }
         }
         return null;
-    } // getFeatureDefault(String):Boolean
+    }
 
     /** Returns the default state for a property. */
     public Object getPropertyDefault(String propertyId) {
@@ -305,7 +302,7 @@ public class HTMLTagBalancer
             }
         }
         return null;
-    } // getPropertyDefault(String):Object
+    }
 
     //
     // XMLComponent methods
@@ -314,23 +311,22 @@ public class HTMLTagBalancer
     /** Returns recognized features. */
     public String[] getRecognizedFeatures() {
         return RECOGNIZED_FEATURES;
-    } // getRecognizedFeatures():String[]
+    }
 
     /** Returns recognized properties. */
     public String[] getRecognizedProperties() {
         return RECOGNIZED_PROPERTIES;
-    } // getRecognizedProperties():String[]
+    }
 
     /** Resets the component. */
-    public void reset(XMLComponentManager manager)
-        throws XMLConfigurationException {
+    public void reset(XMLComponentManager manager) throws XMLConfigurationException {
 
         // get features
         fNamespaces = manager.getFeature(NAMESPACES);
         fAugmentations = manager.getFeature(AUGMENTATIONS);
         fReportErrors = manager.getFeature(REPORT_ERRORS);
         fDocumentFragment = manager.getFeature(DOCUMENT_FRAGMENT) ||
-                            manager.getFeature(DOCUMENT_FRAGMENT_DEPRECATED);
+                manager.getFeature(DOCUMENT_FRAGMENT_DEPRECATED);
         fIgnoreOutsideContent = manager.getFeature(IGNORE_OUTSIDE_CONTENT);
         fAllowSelfclosingIframe = manager.getFeature(HTMLScanner.ALLOW_SELFCLOSING_IFRAME);
         fAllowSelfclosingTags = manager.getFeature(HTMLScanner.ALLOW_SELFCLOSING_TAGS);
@@ -338,8 +334,8 @@ public class HTMLTagBalancer
         // get properties
         fNamesElems = getNamesValue(String.valueOf(manager.getProperty(NAMES_ELEMS)));
         fNamesAttrs = getNamesValue(String.valueOf(manager.getProperty(NAMES_ATTRS)));
-        fErrorReporter = (HTMLErrorReporter)manager.getProperty(ERROR_REPORTER);
-        
+        fErrorReporter = (HTMLErrorReporter) manager.getProperty(ERROR_REPORTER);
+
         fragmentContextStack_ = (QName[]) manager.getProperty(FRAGMENT_CONTEXT_STACK);
         fSeenAnything = false;
         fSeenDoctype = false;
@@ -350,11 +346,10 @@ public class HTMLTagBalancer
         fSeenBodyElementEnd = false;
         fSeenFramesetElement = false;
 
-    } // reset(XMLComponentManager)
+    }
 
     /** Sets a feature. */
-    public void setFeature(String featureId, boolean state)
-        throws XMLConfigurationException {
+    public void setFeature(String featureId, boolean state) throws XMLConfigurationException {
 
         switch (featureId) {
             case AUGMENTATIONS -> {
@@ -368,12 +363,11 @@ public class HTMLTagBalancer
             }
         }
 
-    } // setFeature(String,boolean)
+    }
 
     /** Sets a property. */
-    public void setProperty(String propertyId, Object value)
-        throws XMLConfigurationException {
-    
+    public void setProperty(String propertyId, Object value) throws XMLConfigurationException {
+
         if (propertyId.equals(NAMES_ELEMS)) {
             fNamesElems = getNamesValue(String.valueOf(value));
             return;
@@ -382,8 +376,7 @@ public class HTMLTagBalancer
         if (propertyId.equals(NAMES_ATTRS)) {
             fNamesAttrs = getNamesValue(String.valueOf(value));
         }
-
-    } // setProperty(String,Object)
+    }
 
     //
     // XMLDocumentSource methods
@@ -392,14 +385,14 @@ public class HTMLTagBalancer
     /** Sets the document handler. */
     public void setDocumentHandler(XMLDocumentHandler handler) {
         fDocumentHandler = handler;
-    } // setDocumentHandler(XMLDocumentHandler)
+    }
 
     // @since Xerces 2.1.0
 
     /** Returns the document handler. */
     public XMLDocumentHandler getDocumentHandler() {
         return fDocumentHandler;
-    } // getDocumentHandler():XMLDocumentHandler
+    }
 
     //
     // XMLDocumentHandler methods
@@ -408,50 +401,46 @@ public class HTMLTagBalancer
     // since Xerces-J 2.2.0
 
     /** Start document. */
-    public void startDocument(XMLLocator locator, String encoding, 
-                              NamespaceContext nscontext, Augmentations augs) 
-        throws XNIException {
+    public void startDocument(XMLLocator locator, String encoding, NamespaceContext nscontext, Augmentations augs)
+            throws XNIException {
 
         // reset state
         fElementStack.top = 0;
         if (fragmentContextStack_ != null) {
-        	fragmentContextStackSize_ = fragmentContextStack_.length;
+            fragmentContextStackSize_ = fragmentContextStack_.length;
             for (QName name : fragmentContextStack_) {
                 Element elt = HTMLElements.getElement(name.localpart);
                 fElementStack.push(new Info(elt, name));
             }
-        	
-        }
-        else {
-        	fragmentContextStackSize_ = 0;
+
+        } else {
+            fragmentContextStackSize_ = 0;
         }
 
         // pass on event
         if (fDocumentHandler != null) {
-        	XercesBridge.getInstance().XMLDocumentHandler_startDocument(fDocumentHandler, locator, encoding, nscontext, augs);
+            XercesBridge.getInstance().XMLDocumentHandler_startDocument(fDocumentHandler, locator, encoding, nscontext, augs);
         }
-    
-    } // startDocument(XMLLocator,String,Augmentations)
+    }
 
     // old methods
 
     /** XML declaration. */
-    public void xmlDecl(String version, String encoding, String standalone,
-                        Augmentations augs) throws XNIException {
+    public void xmlDecl(String version, String encoding, String standalone, Augmentations augs) throws XNIException {
         if (!fSeenAnything && fDocumentHandler != null) {
             fDocumentHandler.xmlDecl(version, encoding, standalone, augs);
         }
-    } // xmlDecl(String,String,String,Augmentations)
+    }
 
     /** Doctype declaration. */
-    public void doctypeDecl(String rootElementName, String publicId, String systemId,
-                            Augmentations augs) throws XNIException {
+    public void doctypeDecl(String rootElementName, String publicId, String systemId, Augmentations augs)
+            throws XNIException {
+
         fSeenAnything = true;
         if (fReportErrors) {
             if (fSeenRootElement) {
                 fErrorReporter.reportError("HTML2010", null);
-            }
-            else if (fSeenDoctype) {
+            } else if (fSeenDoctype) {
                 fErrorReporter.reportError("HTML2011", null);
             }
         }
@@ -461,22 +450,22 @@ public class HTMLTagBalancer
                 fDocumentHandler.doctypeDecl(rootElementName, publicId, systemId, augs);
             }
         }
-    } // doctypeDecl(String,String,String,Augmentations)
+    }
 
     /** End document. */
     public void endDocument(Augmentations augs) throws XNIException {
 
-    	// </body> and </html> have been buffered to consider outside content
-    	fIgnoreOutsideContent = true; // endElement should not ignore the elements passed from buffer
-    	consumeBufferedEndElements();
-    	
+        // </body> and </html> have been buffered to consider outside content
+        fIgnoreOutsideContent = true; // endElement should not ignore the elements passed from buffer
+        consumeBufferedEndElements();
+
         // handle empty document
         if (!fSeenRootElement && !fDocumentFragment) {
             if (fReportErrors) {
                 fErrorReporter.reportError("HTML2000", null);
             }
             if (fDocumentHandler != null) {
-            	fSeenRootElementEnd = false;
+                fSeenRootElementEnd = false;
                 forceStartBody(); // will force <html> and <head></head>
                 String body = modifyName("body", fNamesElems);
                 fQName.setValues(null, body, body, null);
@@ -495,7 +484,7 @@ public class HTMLTagBalancer
                 Info info = fElementStack.pop();
                 if (fReportErrors) {
                     String ename = info.qname.rawname;
-                    fErrorReporter.reportWarning("HTML2001", new Object[]{ename});
+                    fErrorReporter.reportWarning("HTML2001", new Object[] {ename});
                 }
                 if (fDocumentHandler != null) {
                     callEndElement(info.qname, synthesizedAugs());
@@ -507,22 +496,21 @@ public class HTMLTagBalancer
         if (fDocumentHandler != null) {
             fDocumentHandler.endDocument(augs);
         }
-
-    } // endDocument(Augmentations)
+    }
 
     /**
      * Consume elements that have been buffered, like </body></html> that are first consumed
      * at the end of document
      */
-	private void consumeBufferedEndElements() {
-		List<ElementEntry> toConsume = endElementsBuffer_;
-		endElementsBuffer_.clear();
+    private void consumeBufferedEndElements() {
+        List<ElementEntry> toConsume = endElementsBuffer_;
+        endElementsBuffer_.clear();
         for (ElementEntry entry : toConsume) {
             forcedEndElement_ = true;
             endElement(entry.name_, entry.augs_);
         }
-		endElementsBuffer_.clear();
-	}
+        endElementsBuffer_.clear();
+    }
 
     /** Comment. */
     public void comment(XMLString text, Augmentations augs) throws XNIException {
@@ -531,38 +519,36 @@ public class HTMLTagBalancer
         if (fDocumentHandler != null) {
             fDocumentHandler.comment(text, augs);
         }
-    } // comment(XMLString,Augmentations)
+    }
 
-	private void consumeEarlyTextIfNeeded() {
-		if (!lostText_.isEmpty()) {
-        	if (!fSeenBodyElement) {
-        		forceStartBody();
-        	}
+    private void consumeEarlyTextIfNeeded() {
+        if (!lostText_.isEmpty()) {
+            if (!fSeenBodyElement) {
+                forceStartBody();
+            }
             lostText_.refeed(this);
         }
-	}
+    }
 
     /** Processing instruction. */
-    public void processingInstruction(String target, XMLString data,
-                                      Augmentations augs) throws XNIException {
+    public void processingInstruction(String target, XMLString data, Augmentations augs) throws XNIException {
         fSeenAnything = true;
         consumeEarlyTextIfNeeded();
         if (fDocumentHandler != null) {
             fDocumentHandler.processingInstruction(target, data, augs);
         }
-    } // processingInstruction(String,XMLString,Augmentations)
+    }
 
     /** Start element. */
-    public void startElement(QName elem, XMLAttributes attrs, Augmentations augs)
-        throws XNIException {
+    public void startElement(QName elem, XMLAttributes attrs, Augmentations augs) throws XNIException {
         fSeenAnything = true;
-        
+
         boolean isForcedCreation = forcedStartElement_;
         forcedStartElement_ = false;
 
         // check for end of document
         if (fSeenRootElementEnd) {
-        	notifyDiscardedStartElement(elem, attrs, augs);
+            notifyDiscardedStartElement(elem, attrs, augs);
             return;
         }
 
@@ -572,86 +558,80 @@ public class HTMLTagBalancer
 
         // the creation of some elements like TABLE or SELECT can't be forced. Any others? 
         if (isForcedCreation && (elementCode == HTMLElements.TABLE || elementCode == HTMLElements.SELECT)) {
-        	return; // don't accept creation
+            return; // don't accept creation
         }
 
         // ignore multiple html, head, body elements
-		if (fSeenRootElement && elementCode == HTMLElements.HTML) {
-        	notifyDiscardedStartElement(elem, attrs, augs);
+        if (fSeenRootElement && elementCode == HTMLElements.HTML) {
+            notifyDiscardedStartElement(elem, attrs, augs);
             return;
         }
-		// accept only frame and frameset within frameset
-		if (fSeenFramesetElement && elementCode != HTMLElements.FRAME && elementCode != HTMLElements.FRAMESET && elementCode != HTMLElements.NOFRAMES) {
-        	notifyDiscardedStartElement(elem, attrs, augs);
+        // accept only frame and frameset within frameset
+        if (fSeenFramesetElement && elementCode != HTMLElements.FRAME && elementCode != HTMLElements.FRAMESET && elementCode != HTMLElements.NOFRAMES) {
+            notifyDiscardedStartElement(elem, attrs, augs);
             return;
-		}
+        }
 
-		if (elementCode == HTMLElements.HEAD) {
+        if (elementCode == HTMLElements.HEAD) {
             if (fSeenHeadElement) {
-            	notifyDiscardedStartElement(elem, attrs, augs);
+                notifyDiscardedStartElement(elem, attrs, augs);
                 return;
             }
             fSeenHeadElement = true;
-        }
-        else if (elementCode == HTMLElements.FRAMESET) {
-    		// create <head></head> if none was present
-    		if (!fSeenHeadElement) {
-    			QName head = createQName("head");
-    			forceStartElement(head, null, synthesizedAugs());
-    			endElement(head, synthesizedAugs());
-    		}
-        	consumeBufferedEndElements(); // </head> (if any) has been buffered
+        } else if (elementCode == HTMLElements.FRAMESET) {
+            // create <head></head> if none was present
+            if (!fSeenHeadElement) {
+                QName head = createQName("head");
+                forceStartElement(head, null, synthesizedAugs());
+                endElement(head, synthesizedAugs());
+            }
+            consumeBufferedEndElements(); // </head> (if any) has been buffered
             fSeenFramesetElement = true;
-        }
-        else if (elementCode == HTMLElements.BODY) {
-    		// create <head></head> if none was present
-    		if (!fSeenHeadElement) {
-    			QName head = createQName("head");
-    			forceStartElement(head, null, synthesizedAugs());
-    			endElement(head, synthesizedAugs());
-    		}
-        	consumeBufferedEndElements(); // </head> (if any) has been buffered
-    		
+        } else if (elementCode == HTMLElements.BODY) {
+            // create <head></head> if none was present
+            if (!fSeenHeadElement) {
+                QName head = createQName("head");
+                forceStartElement(head, null, synthesizedAugs());
+                endElement(head, synthesizedAugs());
+            }
+            consumeBufferedEndElements(); // </head> (if any) has been buffered
+
             if (fSeenBodyElement) {
-            	notifyDiscardedStartElement(elem, attrs, augs);
+                notifyDiscardedStartElement(elem, attrs, augs);
                 return;
             }
             fSeenBodyElement = true;
-        }
-        else if (elementCode == HTMLElements.FORM) {
-        	if (fOpenedForm) {
-            	notifyDiscardedStartElement(elem, attrs, augs);
-        		return;
-        	}
-        	fOpenedForm = true;
-        }
-        else if (elementCode == HTMLElements.UNKNOWN) {
-        	consumeBufferedEndElements();
+        } else if (elementCode == HTMLElements.FORM) {
+            if (fOpenedForm) {
+                notifyDiscardedStartElement(elem, attrs, augs);
+                return;
+            }
+            fOpenedForm = true;
+        } else if (elementCode == HTMLElements.UNKNOWN) {
+            consumeBufferedEndElements();
         }
 
         // check proper parent
         if (element.parent != null) {
             HTMLElements.Element preferedParent = element.parent[0];
-        	if (fDocumentFragment && (preferedParent.code == HTMLElements.HEAD || preferedParent.code == HTMLElements.BODY)) {
-        		// nothing, don't force HEAD or BODY creation for a document fragment
-        	}
-        	else if (!fSeenRootElement && !fDocumentFragment) {
+            if (fDocumentFragment && (preferedParent.code == HTMLElements.HEAD || preferedParent.code == HTMLElements.BODY)) {
+                // nothing, don't force HEAD or BODY creation for a document fragment
+            } else if (!fSeenRootElement && !fDocumentFragment) {
                 String pname = preferedParent.name;
                 pname = modifyName(pname, fNamesElems);
                 if (fReportErrors) {
                     String ename = elem.rawname;
-                    fErrorReporter.reportWarning("HTML2002", new Object[]{ename,pname});
+                    fErrorReporter.reportWarning("HTML2002", new Object[] {ename, pname});
                 }
                 QName qname = new QName(null, pname, pname, null);
                 boolean parentCreated = forceStartElement(qname, null, synthesizedAugs());
                 if (!parentCreated) {
-                	if (!isForcedCreation) {
-                		notifyDiscardedStartElement(elem, attrs, augs);
-                	}
-            		return;
+                    if (!isForcedCreation) {
+                        notifyDiscardedStartElement(elem, attrs, augs);
+                    }
+                    return;
                 }
-            }
-        	else {
+            } else {
                 if (preferedParent.code != HTMLElements.HEAD || (!fSeenBodyElement && !fDocumentFragment)) {
                     int depth = getParentDepth(element.parent, element.bounds);
                     if (depth == -1) { // no parent found
@@ -659,14 +639,14 @@ public class HTMLTagBalancer
                         QName qname = new QName(null, pname, pname, null);
                         if (fReportErrors) {
                             String ename = elem.rawname;
-                            fErrorReporter.reportWarning("HTML2004", new Object[]{ename,pname});
+                            fErrorReporter.reportWarning("HTML2004", new Object[] {ename, pname});
                         }
                         boolean parentCreated = forceStartElement(qname, null, synthesizedAugs());
                         if (!parentCreated) {
-                        	if (!isForcedCreation) {
-                        		notifyDiscardedStartElement(elem, attrs, augs);
-                        	}
-                    		return;
+                            if (!isForcedCreation) {
+                                notifyDiscardedStartElement(elem, attrs, augs);
+                            }
+                            return;
                         }
                     }
                 }
@@ -692,9 +672,9 @@ public class HTMLTagBalancer
         // close previous elements
         // all elements close a <script>
         // in head, no element has children
-        if ((fElementStack.top > 1 
-        		&& (fElementStack.peek().element.code == HTMLElements.SCRIPT))
-        		|| fElementStack.top > 2 && fElementStack.data[fElementStack.top-2].element.code == HTMLElements.HEAD) {
+        if ((fElementStack.top > 1
+                && (fElementStack.peek().element.code == HTMLElements.SCRIPT))
+                || fElementStack.top > 2 && fElementStack.data[fElementStack.top - 2].element.code == HTMLElements.HEAD) {
             Info info = fElementStack.pop();
             if (fDocumentHandler != null) {
                 callEndElement(info.qname, synthesizedAugs());
@@ -710,7 +690,7 @@ public class HTMLTagBalancer
                     if (fReportErrors) {
                         String ename = elem.rawname;
                         String iname = info.qname.rawname;
-                        fErrorReporter.reportWarning("HTML2005", new Object[]{ename,iname});
+                        fErrorReporter.reportWarning("HTML2005", new Object[] {ename, iname});
                     }
                     for (int j = length - 1; j >= i; j--) {
                         info = fElementStack.pop();
@@ -722,10 +702,10 @@ public class HTMLTagBalancer
                     length = i;
                     continue;
                 }
-                
+
                 // should we stop searching?
                 if (info.element.isBlock() || element.isParent(info.element)) {
-                	break;
+                    break;
                 }
             }
         }
@@ -739,8 +719,7 @@ public class HTMLTagBalancer
             if (fDocumentHandler != null) {
                 fDocumentHandler.emptyElement(elem, attrs, augs);
             }
-        }
-        else {
+        } else {
             boolean inline = element != null && element.isInline();
             fElementStack.push(new Info(element, elem, inline ? attrs : null));
             if (attrs == null) {
@@ -758,45 +737,44 @@ public class HTMLTagBalancer
         }
 
         if (elementCode == HTMLElements.BODY) {
-        	lostText_.refeed(this);
+            lostText_.refeed(this);
         }
-    } // startElement(QName,XMLAttributes,Augmentations)
+    }
 
     /**
      * Forces an element start, taking care to set the information to allow startElement to "see" that's
      * the element has been forced.
+     *
      * @return <code>true</code> if creation could be done (TABLE's creation for instance can't be forced)
      */
-    private boolean forceStartElement(QName elem, XMLAttributes attrs, Augmentations augs)
-    throws XNIException {
-    	
-    	forcedStartElement_ = true;
-    	startElement(elem, attrs, augs);
-    	
-    	return fElementStack.top > 0 && elem.equals(fElementStack.peek().qname);
+    private boolean forceStartElement(QName elem, XMLAttributes attrs, Augmentations augs) throws XNIException {
+
+        forcedStartElement_ = true;
+        startElement(elem, attrs, augs);
+
+        return fElementStack.top > 0 && elem.equals(fElementStack.peek().qname);
     }
 
     private QName createQName(String tagName) {
-		tagName = modifyName(tagName, fNamesElems);
-		return new QName(null, tagName, tagName, NamespaceBinder.XHTML_1_0_URI);
-	}
+        tagName = modifyName(tagName, fNamesElems);
+        return new QName(null, tagName, tagName, NamespaceBinder.XHTML_1_0_URI);
+    }
 
-	/** Empty element. */
-    public void emptyElement(QName element, XMLAttributes attrs, Augmentations augs)
-        throws XNIException {
-    	startElement(element, attrs, augs);
+    /** Empty element. */
+    public void emptyElement(QName element, XMLAttributes attrs, Augmentations augs) throws XNIException {
+        startElement(element, attrs, augs);
         // browser ignore the closing indication for non empty tags like <form .../> but not for unknown element
         HTMLElements.Element elem = getElement(element);
         if (elem.isEmpty()
-        		|| fAllowSelfclosingTags
-        		|| elem.code == HTMLElements.UNKNOWN
-        		|| (elem.code == HTMLElements.IFRAME && fAllowSelfclosingIframe)) {
-        	endElement(element, augs);
+                || fAllowSelfclosingTags
+                || elem.code == HTMLElements.UNKNOWN
+                || (elem.code == HTMLElements.IFRAME && fAllowSelfclosingIframe)) {
+            endElement(element, augs);
         }
-    } // emptyElement(QName,XMLAttributes,Augmentations)
+    }
 
-	/** Start entity. */
-    public void startGeneralEntity(String name, 
+    /** Start entity. */
+    public void startGeneralEntity(String name,
                                    XMLResourceIdentifier id,
                                    String encoding,
                                    Augmentations augs) throws XNIException {
@@ -813,11 +791,11 @@ public class HTMLTagBalancer
             if (!insertBody) {
                 Info info = fElementStack.peek();
                 if (info.element.code == HTMLElements.HEAD ||
-                    info.element.code == HTMLElements.HTML) {
+                        info.element.code == HTMLElements.HTML) {
                     String hname = modifyName("head", fNamesElems);
                     String bname = modifyName("body", fNamesElems);
                     if (fReportErrors) {
-                        fErrorReporter.reportWarning("HTML2009", new Object[]{hname,bname});
+                        fErrorReporter.reportWarning("HTML2009", new Object[] {hname, bname});
                     }
                     fQName.setValues(null, hname, hname, null);
                     endElement(fQName, synthesizedAugs());
@@ -828,30 +806,28 @@ public class HTMLTagBalancer
                 forceStartBody();
             }
         }
-        
+
         // call handler
         if (fDocumentHandler != null) {
             fDocumentHandler.startGeneralEntity(name, id, encoding, augs);
         }
-
-    } // startGeneralEntity(String,XMLResourceIdentifier,String,Augmentations)
+    }
 
     /**
      * Generates a missing <body> (which creates missing <head> when needed)
      */
-	private void forceStartBody() {
-		QName body = createQName("body");
-		if (fReportErrors) {
-		    fErrorReporter.reportWarning("HTML2006", new Object[]{body.localpart});
-		}
-		forceStartElement(body, null, synthesizedAugs());
-	}
+    private void forceStartBody() {
+        QName body = createQName("body");
+        if (fReportErrors) {
+            fErrorReporter.reportWarning("HTML2006", new Object[] {body.localpart});
+        }
+        forceStartElement(body, null, synthesizedAugs());
+    }
 
     /** Text declaration. */
-    public void textDecl(String version, String encoding, Augmentations augs)
-        throws XNIException {
+    public void textDecl(String version, String encoding, Augmentations augs) throws XNIException {
         fSeenAnything = true;
-        
+
         // check for end of document
         if (fSeenRootElementEnd) {
             return;
@@ -861,12 +837,11 @@ public class HTMLTagBalancer
         if (fDocumentHandler != null) {
             fDocumentHandler.textDecl(version, encoding, augs);
         }
-
-    } // textDecl(String,String,Augmentations)
+    }
 
     /** End entity. */
     public void endGeneralEntity(String name, Augmentations augs) throws XNIException {
-        
+
         // check for end of document
         if (fSeenRootElementEnd) {
             return;
@@ -876,13 +851,12 @@ public class HTMLTagBalancer
         if (fDocumentHandler != null) {
             fDocumentHandler.endGeneralEntity(name, augs);
         }
-
-    } // endGeneralEntity(String,Augmentations)
+    }
 
     /** Start CDATA section. */
     public void startCDATA(Augmentations augs) throws XNIException {
         fSeenAnything = true;
-        
+
         consumeEarlyTextIfNeeded();
 
         // check for end of document
@@ -894,8 +868,7 @@ public class HTMLTagBalancer
         if (fDocumentHandler != null) {
             fDocumentHandler.startCDATA(augs);
         }
-
-    } // startCDATA(Augmentations)
+    }
 
     /** End CDATA section. */
     public void endCDATA(Augmentations augs) throws XNIException {
@@ -909,8 +882,7 @@ public class HTMLTagBalancer
         if (fDocumentHandler != null) {
             fDocumentHandler.endCDATA(augs);
         }
-
-    } // endCDATA(Augmentations)
+    }
 
     /** Characters. */
     public void characters(XMLString text, Augmentations augs) throws XNIException {
@@ -919,11 +891,11 @@ public class HTMLTagBalancer
             return;
         }
 
-    	if (fElementStack.top == 0 && !fDocumentFragment) {
-    		// character before first opening tag
-    		lostText_.add(text, augs);
-    		return;
-    	}
+        if (fElementStack.top == 0 && !fDocumentFragment) {
+            // character before first opening tag
+            lostText_.add(text, augs);
+            return;
+        }
 
         // is this text whitespace?
         boolean whitespace = true;
@@ -942,10 +914,10 @@ public class HTMLTagBalancer
                 }
                 forceStartBody();
             }
-            
+
             if (whitespace && (fElementStack.top < 2 || endElementsBuffer_.size() == 1)) {
-            	// ignore spaces directly within <html>
-            	return;
+                // ignore spaces directly within <html>
+                return;
             }
 
             // handle character content in head
@@ -955,11 +927,11 @@ public class HTMLTagBalancer
             else if (!whitespace) {
                 Info info = fElementStack.peek();
                 if (info.element.code == HTMLElements.HEAD ||
-                    info.element.code == HTMLElements.HTML) {
+                        info.element.code == HTMLElements.HTML) {
                     String hname = modifyName("head", fNamesElems);
                     String bname = modifyName("body", fNamesElems);
                     if (fReportErrors) {
-                        fErrorReporter.reportWarning("HTML2009", new Object[]{hname,bname});
+                        fErrorReporter.reportWarning("HTML2009", new Object[] {hname, bname});
                     }
                     forceStartBody();
                 }
@@ -970,72 +942,64 @@ public class HTMLTagBalancer
         if (fDocumentHandler != null) {
             fDocumentHandler.characters(text, augs);
         }
-
-    } // characters(XMLString,Augmentations)
+    }
 
     /** Ignorable whitespace. */
-    public void ignorableWhitespace(XMLString text, Augmentations augs)
-        throws XNIException {
+    public void ignorableWhitespace(XMLString text, Augmentations augs) throws XNIException {
         characters(text, augs);
-    } // ignorableWhitespace(XMLString,Augmentations)
-    
+    }
+
     /** End element. */
     public void endElement(QName element, Augmentations augs) throws XNIException {
-    	boolean forcedEndElement = forcedEndElement_;
+        boolean forcedEndElement = forcedEndElement_;
         // is there anything to do?
         if (fSeenRootElementEnd) {
-        	notifyDiscardedEndElement(element, augs);
+            notifyDiscardedEndElement(element, augs);
             return;
         }
-        
+
         // get element information
         HTMLElements.Element elem = getElement(element);
 
         // if we consider outside content, just buffer </body> and </html> to consider them at the very end
-        if (!fIgnoreOutsideContent &&
-            (elem.code == HTMLElements.BODY || elem.code == HTMLElements.HTML)) {
-        	endElementsBuffer_.add(new ElementEntry(element, augs));
+        if (!fIgnoreOutsideContent && (elem.code == HTMLElements.BODY || elem.code == HTMLElements.HTML)) {
+            endElementsBuffer_.add(new ElementEntry(element, augs));
             return;
         }
 
-		// accept only frame and frameset within frameset
-		if (fSeenFramesetElement && elem.code != HTMLElements.FRAME && elem.code != HTMLElements.FRAMESET) {
-        	notifyDiscardedEndElement(element, augs);
+        // accept only frame and frameset within frameset
+        if (fSeenFramesetElement && elem.code != HTMLElements.FRAME && elem.code != HTMLElements.FRAMESET) {
+            notifyDiscardedEndElement(element, augs);
             return;
-		}
+        }
 
-		// check for end of document
+        // check for end of document
         if (elem.code == HTMLElements.HTML) {
             fSeenRootElementEnd = true;
-        }
-        else if (fIgnoreOutsideContent) {
-        	if (elem.code == HTMLElements.BODY) {
-        		fSeenBodyElementEnd = true;
-        	}
-        	else if (fSeenBodyElementEnd) {
-            	notifyDiscardedEndElement(element, augs);
+        } else if (fIgnoreOutsideContent) {
+            if (elem.code == HTMLElements.BODY) {
+                fSeenBodyElementEnd = true;
+            } else if (fSeenBodyElementEnd) {
+                notifyDiscardedEndElement(element, augs);
                 return;
-        	}
+            }
+        } else if (elem.code == HTMLElements.FORM) {
+            fOpenedForm = false;
+        } else if (elem.code == HTMLElements.HEAD && !forcedEndElement) {
+            // consume </head> first when <body> is reached to retrieve content lost between </head> and <body>
+            endElementsBuffer_.add(new ElementEntry(element, augs));
+            return;
         }
-        else if (elem.code == HTMLElements.FORM) {
-        	fOpenedForm = false;
-        }
-        else if (elem.code == HTMLElements.HEAD && !forcedEndElement) {
-        	// consume </head> first when <body> is reached to retrieve content lost between </head> and <body>
-        	endElementsBuffer_.add(new ElementEntry(element, augs));
-        	return;
-        }
-        
+
         // empty element
         int depth = getElementDepth(elem);
         if (depth == -1) {
-        	if (elem.code == HTMLElements.P) {
-        		forceStartElement(element, emptyAttributes(), synthesizedAugs());
-	            endElement(element, augs);
-        	}
-        	else if (!elem.isEmpty()) {
-            	notifyDiscardedEndElement(element, augs);
-        	}
+            if (elem.code == HTMLElements.P) {
+                forceStartElement(element, emptyAttributes(), synthesizedAugs());
+                endElement(element, augs);
+            } else if (!elem.isEmpty()) {
+                notifyDiscardedEndElement(element, augs);
+            }
             return;
         }
 
@@ -1061,7 +1025,7 @@ public class HTMLTagBalancer
             if (fReportErrors && i < depth - 1) {
                 String ename = modifyName(element.rawname, fNamesElems);
                 String iname = info.qname.rawname;
-                fErrorReporter.reportWarning("HTML2007", new Object[]{ename,iname});
+                fErrorReporter.reportWarning("HTML2007", new Object[] {ename, iname});
             }
             if (fDocumentHandler != null) {
                 // PATCH: Marc-Andrï¿½ Morissette
@@ -1077,38 +1041,35 @@ public class HTMLTagBalancer
                 XMLAttributes attributes = info.attributes;
                 if (fReportErrors) {
                     String iname = info.qname.rawname;
-                    fErrorReporter.reportWarning("HTML2008", new Object[]{iname});
+                    fErrorReporter.reportWarning("HTML2008", new Object[] {iname});
                 }
                 forceStartElement(info.qname, attributes, synthesizedAugs());
             }
         }
-
-    } // endElement(QName,Augmentations)
+    }
 
     // @since Xerces 2.1.0
 
-	/** Sets the document source. */
+    /** Sets the document source. */
     public void setDocumentSource(XMLDocumentSource source) {
         fDocumentSource = source;
-    } // setDocumentSource(XMLDocumentSource)
+    }
 
     /** Returns the document source. */
     public XMLDocumentSource getDocumentSource() {
         return fDocumentSource;
-    } // getDocumentSource():XMLDocumentSource
+    }
 
     // removed since Xerces-J 2.3.0
 
     /** Start document. */
-    public void startDocument(XMLLocator locator, String encoding, Augmentations augs) 
-        throws XNIException {
+    public void startDocument(XMLLocator locator, String encoding, Augmentations augs) throws XNIException {
         startDocument(locator, encoding, null, augs);
-    } // startDocument(XMLLocator,String,Augmentations)
+    }
 
     /** Start prefix mapping. */
-    public void startPrefixMapping(String prefix, String uri, Augmentations augs)
-        throws XNIException {
-        
+    public void startPrefixMapping(String prefix, String uri, Augmentations augs) throws XNIException {
+
         // check for end of document
         if (fSeenRootElementEnd) {
             return;
@@ -1116,15 +1077,13 @@ public class HTMLTagBalancer
 
         // call handler
         if (fDocumentHandler != null) {
-        	XercesBridge.getInstance().XMLDocumentHandler_startPrefixMapping(fDocumentHandler, prefix, uri, augs);
+            XercesBridge.getInstance().XMLDocumentHandler_startPrefixMapping(fDocumentHandler, prefix, uri, augs);
         }
-    
-    } // startPrefixMapping(String,String,Augmentations)
+    }
 
     /** End prefix mapping. */
-    public void endPrefixMapping(String prefix, Augmentations augs)
-        throws XNIException {
-        
+    public void endPrefixMapping(String prefix, Augmentations augs) throws XNIException {
+
         // check for end of document
         if (fSeenRootElementEnd) {
             return;
@@ -1132,10 +1091,9 @@ public class HTMLTagBalancer
 
         // call handler
         if (fDocumentHandler != null) {
-        	XercesBridge.getInstance().XMLDocumentHandler_endPrefixMapping(fDocumentHandler, prefix, augs);
+            XercesBridge.getInstance().XMLDocumentHandler_endPrefixMapping(fDocumentHandler, prefix, augs);
         }
-    
-    } // endPrefixMapping(String,Augmentations)
+    }
 
     //
     // Protected methods
@@ -1143,28 +1101,25 @@ public class HTMLTagBalancer
 
     /** Returns an HTML element. */
     protected HTMLElements.Element getElement(QName elementName) {
-    	String name = elementName.rawname;
+        String name = elementName.rawname;
         if (fNamespaces && NamespaceBinder.XHTML_1_0_URI.equals(elementName.uri)) {
             int index = name.indexOf(':');
             if (index != -1) {
-                name = name.substring(index+1);
+                name = name.substring(index + 1);
             }
         }
         return HTMLElements.getElement(name);
-    } // getElement(String):HTMLElements.Element
+    }
 
     /** Call document handler start element. */
-    protected final void callStartElement(QName element, XMLAttributes attrs,
-                                          Augmentations augs) 
-        throws XNIException {
+    protected final void callStartElement(QName element, XMLAttributes attrs, Augmentations augs) throws XNIException {
         fDocumentHandler.startElement(element, attrs, augs);
-    } // callStartElement(QName,XMLAttributes,Augmentations)
+    }
 
     /** Call document handler end element. */
-    protected final void callEndElement(QName element, Augmentations augs) 
-        throws XNIException {
+    protected final void callEndElement(QName element, Augmentations augs) throws XNIException {
         fDocumentHandler.endElement(element, augs);
-    } // callEndElement(QName,Augmentations)
+    }
 
     /**
      * Returns the depth of the open tag associated with the specified
@@ -1176,12 +1131,12 @@ public class HTMLTagBalancer
         boolean container = element.isContainer();
         short elementCode = element.code;
         boolean tableBodyOrHtml = (elementCode == HTMLElements.TABLE)
-			|| (elementCode == HTMLElements.BODY) || (elementCode == HTMLElements.HTML);
+                || (elementCode == HTMLElements.BODY) || (elementCode == HTMLElements.HTML);
         int depth = -1;
-        for (int i = fElementStack.top - 1; i >=fragmentContextStackSize_; i--) {
+        for (int i = fElementStack.top - 1; i >= fragmentContextStackSize_; i--) {
             Info info = fElementStack.data[i];
             if (info.element.code == element.code
-            		&& (elementCode != HTMLElements.UNKNOWN || (elementCode == HTMLElements.UNKNOWN && element.name.equals(info.element.name)))) {
+                    && (elementCode != HTMLElements.UNKNOWN || (elementCode == HTMLElements.UNKNOWN && element.name.equals(info.element.name)))) {
                 depth = fElementStack.top - i;
                 break;
             }
@@ -1189,14 +1144,14 @@ public class HTMLTagBalancer
                 break;
             }
             if (info.element.code == HTMLElements.TABLE && !tableBodyOrHtml) {
-            	return -1; // current element not allowed to close a table
+                return -1; // current element not allowed to close a table
             }
             if (element.isParent(info.element)) {
-            	break;
+                break;
             }
         }
         return depth;
-    } // getElementDepth(HTMLElements.Element)
+    }
 
     /**
      * Returns the depth of the open tag associated with the specified
@@ -1219,13 +1174,13 @@ public class HTMLTagBalancer
             }
         }
         return -1;
-    } // getParentDepth(HTMLElements.Element[],short):int
+    }
 
     /** Returns a set of empty attributes. */
     protected final XMLAttributes emptyAttributes() {
         fEmptyAttrs.removeAllAttributes();
         return fEmptyAttrs;
-    } // emptyAttributes():XMLAttributes
+    }
 
     /** Returns an augmentations object with a synthesized item added. */
     protected final Augmentations synthesizedAugs() {
@@ -1236,7 +1191,7 @@ public class HTMLTagBalancer
             augs.putItem(AUGMENTATIONS, SYNTHESIZED_ITEM);
         }
         return augs;
-    } // synthesizedAugs():Augmentations
+    }
 
     //
     // Protected static methods
@@ -1249,10 +1204,10 @@ public class HTMLTagBalancer
             case NAMES_LOWERCASE -> name.toLowerCase(Locale.ENGLISH);
             default -> name;
         };
-    } // modifyName(String,short):String
+    }
 
     /**
-     * Converts HTML names string value to constant value. 
+     * Converts HTML names string value to constant value.
      *
      * @see #NAMES_NO_CHANGE
      * @see #NAMES_LOWERCASE
@@ -1266,7 +1221,7 @@ public class HTMLTagBalancer
             return NAMES_UPPERCASE;
         }
         return NAMES_NO_CHANGE;
-    } // getNamesValue(String):short
+    }
 
     //
     // Classes
@@ -1279,8 +1234,8 @@ public class HTMLTagBalancer
      * &lt;i>unbalanced &lt;b>HTML&lt;/i> content&lt;/b>
      * </pre>
      * <p>
-     * It seems that it is a waste of processing and memory to copy the 
-     * attributes for every start element even if there are no unbalanced 
+     * It seems that it is a waste of processing and memory to copy the
+     * attributes for every start element even if there are no unbalanced
      * inline elements in the document. However, if the attributes are
      * <em>not</em> saved, then important attributes such as style
      * information would be lost.
@@ -1316,7 +1271,7 @@ public class HTMLTagBalancer
          */
         public Info(HTMLElements.Element element, QName qname) {
             this(element, qname, null);
-        } // <init>(HTMLElements.Element,QName)
+        }
 
         /**
          * Creates an element information object.
@@ -1324,11 +1279,10 @@ public class HTMLTagBalancer
          * <strong>Note:</strong>
          * This constructor makes a copy of the element information.
          *
-         * @param element The element qualified name.
+         * @param element    The element qualified name.
          * @param attributes The element attributes.
          */
-        public Info(HTMLElements.Element element,
-                    QName qname, XMLAttributes attributes) {
+        public Info(HTMLElements.Element element, QName qname, XMLAttributes attributes) {
             this.element = element;
             this.qname = new QName(qname);
             if (attributes != null) {
@@ -1349,15 +1303,15 @@ public class HTMLTagBalancer
                     this.attributes = newattrs;
                 }
             }
-        } // <init>(HTMLElements.Element,QName,XMLAttributes)
+        }
 
         /**
          * Simple representation to make debugging easier
          */
         public String toString() {
-        	return super.toString() + qname;
+            return super.toString() + qname;
         }
-    } // class Info
+    }
 
     /** Unsynchronized stack of element information. */
     public static class InfoStack {
@@ -1384,65 +1338,64 @@ public class HTMLTagBalancer
                 data = newarray;
             }
             data[top++] = info;
-        } // push(Info)
+        }
 
         /** Peeks at the top of the stack. */
         public Info peek() {
-            return data[top-1];
-        } // peek():Info
+            return data[top - 1];
+        }
 
         /** Pops the top item off of the stack. */
         public Info pop() {
             return data[--top];
-        } // pop():Info
-        
+        }
+
         /**
          * Simple representation to make debugging easier
          */
         public String toString() {
-        	StringBuilder sb = new StringBuilder("InfoStack(");
-        	for (int i=top-1; i>=0; --i) {
-        		sb.append(data[i]);
-        		if (i != 0)
-        			sb.append(", ");
-        	}
-        	sb.append(")");
-        	return sb.toString();
+            StringBuilder sb = new StringBuilder("InfoStack(");
+            for (int i = top - 1; i >= 0; --i) {
+                sb.append(data[i]);
+                if (i != 0)
+                    sb.append(", ");
+            }
+            sb.append(")");
+            return sb.toString();
         }
+    }
 
+    void setTagBalancingListener(HTMLTagBalancingListener tagBalancingListener) {
+        this.tagBalancingListener = tagBalancingListener;
+    }
 
-    } // class InfoStack
+    /**
+     * Notifies the tagBalancingListener (if any) of an ignored start element
+     */
+    private void notifyDiscardedStartElement(QName elem, XMLAttributes attrs, Augmentations augs) {
+        if (tagBalancingListener != null)
+            tagBalancingListener.ignoredStartElement(elem, attrs, augs);
+    }
 
-	void setTagBalancingListener(HTMLTagBalancingListener tagBalancingListener) {
-		this.tagBalancingListener = tagBalancingListener;
-	}
-
-	/**
-	 * Notifies the tagBalancingListener (if any) of an ignored start element
-	 */
-    private void notifyDiscardedStartElement(QName elem, XMLAttributes attrs,
-                                             Augmentations augs) {
-    	if (tagBalancingListener != null)
-    		tagBalancingListener.ignoredStartElement(elem, attrs, augs);
-	}
-
-	/**
-	 * Notifies the tagBalancingListener (if any) of an ignored end element
-	 */
+    /**
+     * Notifies the tagBalancingListener (if any) of an ignored end element
+     */
     private void notifyDiscardedEndElement(QName element, Augmentations augs) {
-    	if (tagBalancingListener != null)
-    		tagBalancingListener.ignoredEndElement(element, augs);
-	}
+        if (tagBalancingListener != null)
+            tagBalancingListener.ignoredEndElement(element, augs);
+    }
 
     /**
      * Structure to hold information about an element placed in buffer to be comsumed later
      */
     static class ElementEntry {
-    	private final QName name_;
-    	private final Augmentations augs_;
-    	ElementEntry(QName element, Augmentations augs) {
-    		name_ = new QName(element);
-    		augs_ = (augs == null) ? null : new HTMLAugmentations(augs);
-    	}
+
+        private final QName name_;
+        private final Augmentations augs_;
+
+        ElementEntry(QName element, Augmentations augs) {
+            name_ = new QName(element);
+            augs_ = (augs == null) ? null : new HTMLAugmentations(augs);
+        }
     }
-} // class HTMLTagBalancer
+}

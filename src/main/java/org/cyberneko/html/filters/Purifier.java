@@ -1,6 +1,6 @@
-/* 
+/*
  * Copyright 2004-2008 Andy Clark
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -33,6 +33,7 @@ import org.cyberneko.html.HTMLAugmentations;
 import org.cyberneko.html.HTMLEventInfo;
 import org.cyberneko.html.xercesbridge.XercesBridge;
 
+
 /**
  * This filter purifies the HTML input to ensure XML well-formedness.
  * The purification process includes:
@@ -46,15 +47,15 @@ import org.cyberneko.html.xercesbridge.XercesBridge;
  * <li>ensuring the string "--" does not appear in the content of
  *     a comment;
  * <li>ensuring the string "]]>" does not appear in the content of
- *     a CDATA section; 
+ *     a CDATA section;
  * <li>ensuring that the XML declaration has required pseudo-attributes
  *     and that the values are correct;
  * and
  * <li>synthesized missing namespace bindings.
  * </ul>
  * <p>
- * Illegal characters in XML names are converted to the character 
- * sequence "_u####_" where "####" is the value of the Unicode 
+ * Illegal characters in XML names are converted to the character
+ * sequence "_u####_" where "####" is the value of the Unicode
  * character represented in hexadecimal. Whereas illegal characters
  * appearing in document content is converted to the character
  * sequence "\\u####".
@@ -67,21 +68,18 @@ import org.cyberneko.html.xercesbridge.XercesBridge;
  * The URI used for synthesized namespace bindings is
  * "http://cyberneko.org/html/ns/synthesized/<i>number</i>" where
  * <i>number</i> is generated to ensure uniqueness.
- * 
+ *
  * @author Andy Clark
- * 
  * @version $Id: Purifier.java,v 1.5 2005/02/14 03:56:54 andyc Exp $
  */
-public class Purifier
-    extends DefaultFilter {
+public class Purifier extends DefaultFilter {
 
     //
     // Constants
     //
 
     /** Synthesized namespace binding prefix. */
-    public static final String SYNTHESIZED_NAMESPACE_PREFX =
-        "http://cyberneko.org/html/ns/synthesized/";
+    public static final String SYNTHESIZED_NAMESPACE_PREFX = "http://cyberneko.org/html/ns/synthesized/";
 
     /** Namespaces. */
     protected static final String NAMESPACES = "http://xml.org/sax/features/namespaces";
@@ -91,15 +89,14 @@ public class Purifier
 
     /** Recognized features. */
     private static final String[] RECOGNIZED_FEATURES = {
-        NAMESPACES,
-        AUGMENTATIONS,
+            NAMESPACES,
+            AUGMENTATIONS,
     };
 
     // static vars
 
     /** Synthesized event info item. */
-    protected static final HTMLEventInfo SYNTHESIZED_ITEM = 
-        new HTMLEventInfo.SynthesizedItem();
+    protected static final HTMLEventInfo SYNTHESIZED_ITEM = new HTMLEventInfo.SynthesizedItem();
 
     //
     // Data
@@ -155,8 +152,7 @@ public class Purifier
     // XMLComponent methods
     //
 
-    public void reset(XMLComponentManager manager) 
-        throws XMLConfigurationException {
+    public void reset(XMLComponentManager manager) throws XMLConfigurationException {
 
         // state
         fInCDATASection = false;
@@ -164,36 +160,31 @@ public class Purifier
         // features
         fNamespaces = manager.getFeature(NAMESPACES);
         fAugmentations = manager.getFeature(AUGMENTATIONS);
-
-    } // reset(XMLComponentManager)
+    }
 
     //
     // XMLDocumentHandler methods
     //
 
     /** Start document. */
-    public void startDocument(XMLLocator locator, String encoding,
-                              Augmentations augs) throws XNIException {
-        fNamespaceContext = fNamespaces 
-                          ? new NamespaceBinder.NamespaceSupport() : null;
+    public void startDocument(XMLLocator locator, String encoding, Augmentations augs) throws XNIException {
+        fNamespaceContext = fNamespaces ? new NamespaceBinder.NamespaceSupport() : null;
         fSynthesizedNamespaceCount = 0;
         handleStartDocument();
         super.startDocument(locator, encoding, augs);
-    } // startDocument(XMLLocator,String,Augmentations)
+    }
 
     /** Start document. */
-    public void startDocument(XMLLocator locator, String encoding,
-                              NamespaceContext nscontext, Augmentations augs)
-        throws XNIException {
+    public void startDocument(XMLLocator locator, String encoding, NamespaceContext nscontext, Augmentations augs)
+            throws XNIException {
         fNamespaceContext = nscontext;
         fSynthesizedNamespaceCount = 0;
         handleStartDocument();
         super.startDocument(locator, encoding, nscontext, augs);
-    } // startDocument(XMLLocator,NamespaceContext,String,Augmentations)
+    }
 
     /** XML declaration. */
-    public void xmlDecl(String version, String encoding, String standalone,
-                        Augmentations augs) throws XNIException {
+    public void xmlDecl(String version, String encoding, String standalone, Augmentations augs) throws XNIException {
         if (version == null || !version.equals("1.0")) {
             version = "1.0";
         }
@@ -201,23 +192,21 @@ public class Purifier
             encoding = null;
         }
         if (standalone != null) {
-            if (!standalone.equalsIgnoreCase("true") && 
-                !standalone.equalsIgnoreCase("false")) {
+            if (!standalone.equalsIgnoreCase("true") &&
+                    !standalone.equalsIgnoreCase("false")) {
                 standalone = null;
-            }
-            else {
+            } else {
                 standalone = standalone.toLowerCase();
             }
         }
-        super.xmlDecl(version,encoding,standalone,augs);
-    } // xmlDecl(String,String,String,Augmentations)
+        super.xmlDecl(version, encoding, standalone, augs);
+    }
 
     /** Comment. */
-    public void comment(XMLString text, Augmentations augs)
-        throws XNIException {
+    public void comment(XMLString text, Augmentations augs) throws XNIException {
         StringBuilder str = new StringBuilder(purifyText(text).toString());
         int length = str.length();
-        for (int i = length-1; i >= 0; i--) {
+        for (int i = length - 1; i >= 0; i--) {
             char c = str.charAt(i);
             if (c == '-') {
                 str.insert(i + 1, ' ');
@@ -227,20 +216,18 @@ public class Purifier
         fStringBuffer.append(str.toString());
         text = fStringBuffer;
         super.comment(text, augs);
-    } // comment(XMLString,Augmentations)
+    }
 
     /** Processing instruction. */
-    public void processingInstruction(String target, XMLString data,
-                                      Augmentations augs)
-        throws XNIException {
+    public void processingInstruction(String target, XMLString data, Augmentations augs)
+            throws XNIException {
         target = purifyName(target, true);
         data = purifyText(data);
         super.processingInstruction(target, data, augs);
-    } // processingInstruction(String,XMLString,Augmentations)
+    }
 
     /** Doctype declaration. */
-    public void doctypeDecl(String root, String pubid, String sysid,
-                            Augmentations augs) throws XNIException {
+    public void doctypeDecl(String root, String pubid, String sysid, Augmentations augs) throws XNIException {
         fSeenDoctype = true;
         // NOTE: It doesn't matter what the root element name is because
         //       it must match the root element. -Ac
@@ -253,42 +240,39 @@ public class Purifier
         }
         // NOTE: Can't save the augmentations because the object state
         //       is transient. -Ac
-    } // doctypeDecl(String,String,String,Augmentations)
+    }
 
     /** Start element. */
-    public void startElement(QName element, XMLAttributes attrs,
-                             Augmentations augs) throws XNIException {
+    public void startElement(QName element, XMLAttributes attrs, Augmentations augs) throws XNIException {
         handleStartElement(element, attrs);
         super.startElement(element, attrs, augs);
-    } // startElement(QName,XMLAttributes,Augmentations)
+    }
 
     /** Empty element. */
-    public void emptyElement(QName element, XMLAttributes attrs,
-                             Augmentations augs) throws XNIException {
+    public void emptyElement(QName element, XMLAttributes attrs, Augmentations augs) throws XNIException {
         handleStartElement(element, attrs);
         super.emptyElement(element, attrs, augs);
-    } // emptyElement(QName,XMLAttributes,Augmentations)
+    }
 
     /** Start CDATA section. */
     public void startCDATA(Augmentations augs) throws XNIException {
         fInCDATASection = true;
         super.startCDATA(augs);
-    } // startCDATA(Augmentations)
+    }
 
     /** End CDATA section. */
     public void endCDATA(Augmentations augs) throws XNIException {
         fInCDATASection = false;
         super.endCDATA(augs);
-    } // endCDATA(Augmentations)
+    }
 
     /** Characters. */
-    public void characters(XMLString text, Augmentations augs)
-        throws XNIException {
+    public void characters(XMLString text, Augmentations augs) throws XNIException {
         text = purifyText(text);
         if (fInCDATASection) {
             StringBuilder str = new StringBuilder(text.toString());
             int length = str.length();
-            for (int i = length-1; i >= 0; i--) {
+            for (int i = length - 1; i >= 0; i--) {
                 char c = str.charAt(i);
                 if (c == ']') {
                     str.insert(i + 1, ' ');
@@ -298,12 +282,11 @@ public class Purifier
             fStringBuffer.append(str.toString());
             text = fStringBuffer;
         }
-        super.characters(text,augs);
-    } // characters(XMLString,Augmentations)
+        super.characters(text, augs);
+    }
 
     /** End element. */
-    public void endElement(QName element, Augmentations augs)
-        throws XNIException {
+    public void endElement(QName element, Augmentations augs) throws XNIException {
         element = purifyQName(element);
         if (fNamespaces) {
             if (element.prefix != null && element.uri == null) {
@@ -311,7 +294,7 @@ public class Purifier
             }
         }
         super.endElement(element, augs);
-    } // endElement(QName,Augmentations)
+    }
 
     //
     // Protected methods
@@ -321,7 +304,7 @@ public class Purifier
     protected void handleStartDocument() {
         fSeenDoctype = false;
         fSeenRootElement = false;
-    } // handleStartDocument()
+    }
 
     /** Handle start element. */
     protected void handleStartElement(QName element, XMLAttributes attrs) {
@@ -329,7 +312,7 @@ public class Purifier
         // handle element and attributes
         element = purifyQName(element);
         int attrCount = attrs != null ? attrs.getLength() : 0;
-        for (int i = attrCount-1; i >= 0; i--) {
+        for (int i = attrCount - 1; i >= 0; i--) {
             // purify attribute name
             attrs.getName(i, fQName);
             attrs.setName(i, purifyQName(fQName));
@@ -337,7 +320,7 @@ public class Purifier
             // synthesize namespace bindings
             if (fNamespaces) {
                 if (!fQName.rawname.equals("xmlns") &&
-                    !fQName.rawname.startsWith("xmlns:")) {
+                        !fQName.rawname.startsWith("xmlns:")) {
                     // NOTE: Must get attribute name again because the
                     //       purifyQName method does not guarantee that
                     //       the same QName object is returned. -Ac
@@ -364,26 +347,24 @@ public class Purifier
 
         // mark start element as seen
         fSeenRootElement = true;
-
-    } // handleStartElement(QName,XMLAttributes)
+    }
 
     /** Synthesize namespace binding. */
     protected void synthesizeBinding(XMLAttributes attrs, String ns) {
         String prefix = "xmlns";
         String localpart = ns;
-        String qname = prefix+':'+localpart;
+        String qname = prefix + ':' + localpart;
         String uri = NamespaceBinder.NAMESPACES_URI;
         String atype = "CDATA";
-        String avalue = SYNTHESIZED_NAMESPACE_PREFX+fSynthesizedNamespaceCount++;
-        
+        String avalue = SYNTHESIZED_NAMESPACE_PREFX + fSynthesizedNamespaceCount++;
+
         // add attribute
         fQName.setValues(prefix, localpart, qname, uri);
         attrs.addAttribute(fQName, atype, avalue);
 
         // bind namespace
         XercesBridge.getInstance().NamespaceContext_declarePrefix(fNamespaceContext, ns, avalue);
-
-    } // synthesizeBinding(XMLAttributes,String)
+    }
 
     /** Returns an augmentations object with a synthesized item added. */
     protected final Augmentations synthesizedAugs() {
@@ -394,7 +375,7 @@ public class Purifier
             augs.putItem(AUGMENTATIONS, SYNTHESIZED_ITEM);
         }
         return augs;
-    } // synthesizedAugs():Augmentations
+    }
 
     //
     // Protected methods
@@ -406,7 +387,7 @@ public class Purifier
         qname.localpart = purifyName(qname.localpart, true);
         qname.rawname = purifyName(qname.rawname, false);
         return qname;
-    } // purifyQName(QName):QName
+    }
 
     /** Purify name. */
     protected String purifyName(String name, boolean localpart) {
@@ -421,38 +402,34 @@ public class Purifier
             if (i == 0) {
                 if (!XMLChar.isNameStart(c)) {
                     str.append("_u").append(toHexString(c, 4)).append("_");
-                }
-                else {
+                } else {
                     str.append(c);
                 }
-            }
-            else {
+            } else {
                 if ((fNamespaces && c == ':' && seenColon) || !XMLChar.isName(c)) {
                     str.append("_u").append(toHexString(c, 4)).append("_");
-                }
-                else {
+                } else {
                     str.append(c);
                 }
                 seenColon = seenColon || c == ':';
             }
         }
         return str.toString();
-    } // purifyName(String):String
+    }
 
     /** Purify content. */
     protected XMLString purifyText(XMLString text) {
         fStringBuffer.length = 0;
         for (int i = 0; i < text.length; i++) {
-            char c = text.ch[text.offset+i];
+            char c = text.ch[text.offset + i];
             if (XMLChar.isInvalid(c)) {
-                fStringBuffer.append("\\u"+toHexString(c,4));
-            }
-            else {
+                fStringBuffer.append("\\u" + toHexString(c, 4));
+            } else {
                 fStringBuffer.append(c);
             }
         }
         return fStringBuffer;
-    } // purifyText(XMLString):XMLString
+    }
 
     //
     // Protected static methods
@@ -467,6 +444,5 @@ public class Purifier
             str.insert(0, '0');
         }
         return str.toString().toUpperCase(Locale.ENGLISH);
-    } // toHexString(int,int):String
-
-} // class Purifier
+    }
+}

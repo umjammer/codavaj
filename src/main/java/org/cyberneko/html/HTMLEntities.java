@@ -1,6 +1,6 @@
-/* 
+/*
  * Copyright 2002-2009 Andy Clark, Marc Guillemot
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -23,12 +23,12 @@ import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
-                           
+
+
 /**
  * Pre-defined HTML entities.
  *
  * @author Andy Clark
- *
  * @version $Id: HTMLEntities.java,v 1.5 2005/02/14 03:56:54 andyc Exp $
  */
 public class HTMLEntities {
@@ -48,7 +48,7 @@ public class HTMLEntities {
     //
 
     static {
-    	Properties props = new Properties();
+        Properties props = new Properties();
         // load entities
         load0(props, "res/HTMLlat1.properties");
         load0(props, "res/HTMLspecial.properties");
@@ -58,14 +58,14 @@ public class HTMLEntities {
         // store reverse mappings
         Enumeration<?> keys = props.propertyNames();
         while (keys.hasMoreElements()) {
-        	String key = (String)keys.nextElement();
-        	String value = props.getProperty(key);
+            String key = (String) keys.nextElement();
+            String value = props.getProperty(key);
             if (value.length() == 1) {
-            	int ivalue = value.charAt(0);
+                int ivalue = value.charAt(0);
                 SEITITNE.put(ivalue, key);
             }
         }
-        
+
         ENTITIES = Collections.unmodifiableMap(new HashMap<>(props));
     }
 
@@ -73,22 +73,22 @@ public class HTMLEntities {
     // Public static methods
     //
 
-    /** 
+    /**
      * Returns the character associated to the given entity name, or
      * -1 if the name is not known.
      */
     public static int get(String name) {
-        String value = (String)ENTITIES.get(name);
+        String value = (String) ENTITIES.get(name);
         return value != null ? value.charAt(0) : -1;
-    } // get(String):char
+    }
 
-    /** 
+    /**
      * Returns the name associated to the given character or null if
      * the character is not known.
      */
     public static String get(int c) {
         return SEITITNE.get(c);
-    } // get(int):String
+    }
 
     //
     // Private static methods
@@ -97,26 +97,28 @@ public class HTMLEntities {
     /** Loads the entity values in the specified resource. */
     private static void load0(Properties props, String filename) {
         try {
-        	InputStream stream = HTMLEntities.class.getResourceAsStream(filename);
-			props.load(stream);
-			stream.close();
+            InputStream stream = HTMLEntities.class.getResourceAsStream(filename);
+            props.load(stream);
+            stream.close();
+        } catch (IOException e) {
+            System.err.println("error: unable to load resource \"" + filename + "\"");
         }
-        catch (IOException e) {
-            System.err.println("error: unable to load resource \""+filename+"\"");
-        }
-    } // load0(String)
+    }
 
     //
     // Classes
     //
 
     static class IntProperties {
+
         private final Entry[] entries = new Entry[101];
+
         public void put(int key, String value) {
             int hash = key % entries.length;
             Entry entry = new Entry(key, value, entries[hash]);
             entries[hash] = entry;
         }
+
         public String get(int key) {
             int hash = key % entries.length;
             Entry entry = entries[hash];
@@ -128,10 +130,13 @@ public class HTMLEntities {
             }
             return null;
         }
+
         static class Entry {
+
             public final int key;
             public final String value;
             public final Entry next;
+
             public Entry(int key, String value, Entry next) {
                 this.key = key;
                 this.value = value;
@@ -139,5 +144,4 @@ public class HTMLEntities {
             }
         }
     }
-
-} // class HTMLEntities
+}

@@ -1,6 +1,6 @@
-/* 
+/*
  * Copyright 2004-2008 Andy Clark
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -43,13 +43,11 @@ import org.cyberneko.html.xercesbridge.XercesBridge;
  * <ul>
  * <li>http://xml.org/sax/features/namespaces
  * </ul>
- * 
+ *
  * @author Andy Clark
- * 
  * @version $Id: NamespaceBinder.java,v 1.8 2005/05/30 00:19:28 andyc Exp $
  */
-public class NamespaceBinder
-    extends DefaultFilter {
+public class NamespaceBinder extends DefaultFilter {
 
     //
     // Constants
@@ -78,17 +76,17 @@ public class NamespaceBinder
     protected static final String INSERT_NAMESPACES = "http://cyberneko.org/html/features/insert-namespaces";
 
     /** Recognized features. */
-    private static final String[] RECOGNIZED_FEATURES = { 
-        NAMESPACES, 
-        OVERRIDE_NAMESPACES,
-        INSERT_NAMESPACES,
+    private static final String[] RECOGNIZED_FEATURES = {
+            NAMESPACES,
+            OVERRIDE_NAMESPACES,
+            INSERT_NAMESPACES,
     };
 
     /** Feature defaults. */
     private static final Boolean[] FEATURE_DEFAULTS = {
-        null,
-        Boolean.FALSE,
-        Boolean.FALSE,
+            null,
+            Boolean.FALSE,
+            Boolean.FALSE,
     };
 
     // properties
@@ -104,16 +102,16 @@ public class NamespaceBinder
 
     /** Recognized properties. */
     private static final String[] RECOGNIZED_PROPERTIES = new String[] {
-        NAMES_ELEMS,
-        NAMES_ATTRS,
-        NAMESPACES_URI,
+            NAMES_ELEMS,
+            NAMES_ATTRS,
+            NAMESPACES_URI,
     };
 
     /** Property defaults. */
     private static final Object[] PROPERTY_DEFAULTS = {
-        null,
-        null,
-        XHTML_1_0_URI,
+            null,
+            null,
+            XHTML_1_0_URI,
     };
 
     // modify HTML names
@@ -177,7 +175,7 @@ public class NamespaceBinder
      */
     public String[] getRecognizedFeatures() {
         return merge(super.getRecognizedFeatures(), RECOGNIZED_FEATURES);
-    } // getRecognizedFeatures():String[]
+    }
 
     /**
      * Returns the default state for a feature, or null if this
@@ -191,7 +189,7 @@ public class NamespaceBinder
             }
         }
         return super.getFeatureDefault(featureId);
-    } // getFeatureDefault(String):Boolean
+    }
 
     /**
      * Returns a list of property identifiers that are recognized by
@@ -200,7 +198,7 @@ public class NamespaceBinder
      */
     public String[] getRecognizedProperties() {
         return merge(super.getRecognizedProperties(), RECOGNIZED_PROPERTIES);
-    } // getRecognizedProperties():String[]
+    }
 
     /**
      * Returns the default value for a property, or null if this
@@ -214,7 +212,7 @@ public class NamespaceBinder
             }
         }
         return super.getPropertyDefault(propertyId);
-    } // getPropertyDefault(String):Object
+    }
 
     /**
      * Resets the component. The component can query the component manager
@@ -222,11 +220,9 @@ public class NamespaceBinder
      * component.
      *
      * @param manager The component manager.
-     *
      * @throws XNIException Thrown by component on initialization error.
      */
-    public void reset(XMLComponentManager manager) 
-        throws XMLConfigurationException {
+    public void reset(XMLComponentManager manager) throws XMLConfigurationException {
         super.reset(manager);
 
         // features
@@ -238,31 +234,27 @@ public class NamespaceBinder
         fNamesElems = getNamesValue(String.valueOf(manager.getProperty(NAMES_ELEMS)));
         fNamesAttrs = getNamesValue(String.valueOf(manager.getProperty(NAMES_ATTRS)));
         fNamespacesURI = String.valueOf(manager.getProperty(NAMESPACES_URI));
-    
+
         // initialize state
         fNamespaceContext.reset();
-
-    } // reset(XMLComponentManager)
+    }
 
     //
     // XMLDocumentHandler methods
     //
 
     /** Start document. */
-    public void startDocument(XMLLocator locator, String encoding,
-                              NamespaceContext nscontext, Augmentations augs)
-        throws XNIException {
-        
+    public void startDocument(XMLLocator locator, String encoding, NamespaceContext nscontext, Augmentations augs)
+            throws XNIException {
+
         // perform default handling
         // NOTE: using own namespace context
-        super.startDocument(locator,encoding,fNamespaceContext,augs);
-
-    } // startDocument(XMLLocator,String,NamespaceContext,Augmentations)
+        super.startDocument(locator, encoding, fNamespaceContext, augs);
+    }
 
     /** Start element. */
-    public void startElement(QName element, XMLAttributes attrs,
-                             Augmentations augs) throws XNIException {
-        
+    public void startElement(QName element, XMLAttributes attrs, Augmentations augs) throws XNIException {
+
         // bind namespaces, if needed
         if (fNamespaces) {
             fNamespaceContext.pushContext();
@@ -280,13 +272,11 @@ public class NamespaceBinder
 
         // perform default handling
         super.startElement(element, attrs, augs);
-
-    } // startElement(QName,XMLAttributes,Augmentations)
+    }
 
     /** Empty element. */
-    public void emptyElement(QName element, XMLAttributes attrs,
-                             Augmentations augs) throws XNIException {
-        
+    public void emptyElement(QName element, XMLAttributes attrs, Augmentations augs) throws XNIException {
+
         // bind namespaces, if needed
         if (fNamespaces) {
             fNamespaceContext.pushContext();
@@ -309,21 +299,19 @@ public class NamespaceBinder
         if (fNamespaces) {
             int dcount = fNamespaceContext.getDeclaredPrefixCount();
             if (fDocumentHandler != null && dcount > 0) {
-                for (int i = dcount-1; i >= 0; i--) {
+                for (int i = dcount - 1; i >= 0; i--) {
                     String prefix = fNamespaceContext.getDeclaredPrefixAt(i);
                     XercesBridge.getInstance().XMLDocumentHandler_endPrefixMapping(fDocumentHandler, prefix, augs);
                 }
             }
-            
+
             fNamespaceContext.popContext();
         }
-
-    } // startElement(QName,XMLAttributes,Augmentations)
+    }
 
     /** End element. */
-    public void endElement(QName element, Augmentations augs)
-        throws XNIException {
-        
+    public void endElement(QName element, Augmentations augs) throws XNIException {
+
         // bind namespaces, if needed
         if (fNamespaces) {
             bindNamespaces(element, null);
@@ -336,16 +324,15 @@ public class NamespaceBinder
         if (fNamespaces) {
             int dcount = fNamespaceContext.getDeclaredPrefixCount();
             if (fDocumentHandler != null && dcount > 0) {
-                for (int i = dcount-1; i >= 0; i--) {
+                for (int i = dcount - 1; i >= 0; i--) {
                     String prefix = fNamespaceContext.getDeclaredPrefixAt(i);
                     XercesBridge.getInstance().XMLDocumentHandler_endPrefixMapping(fDocumentHandler, prefix, augs);
                 }
             }
-            
+
             fNamespaceContext.popContext();
         }
-
-    } // endElement(QName,Augmentations)
+    }
 
     //
     // Protected static methods
@@ -355,23 +342,27 @@ public class NamespaceBinder
     protected static void splitQName(QName qname) {
         int index = qname.rawname.indexOf(':');
         if (index != -1) {
-            qname.prefix = qname.rawname.substring(0,index);
-            qname.localpart  = qname.rawname.substring(index+1);
+            qname.prefix = qname.rawname.substring(0, index);
+            qname.localpart = qname.rawname.substring(index + 1);
         }
-    } // splitQName(QName)
+    }
 
     /**
-     * Converts HTML names string value to constant value. 
+     * Converts HTML names string value to constant value.
      *
      * @see #NAMES_NO_CHANGE
      * @see #NAMES_LOWERCASE
      * @see #NAMES_UPPERCASE
      */
     protected static short getNamesValue(String value) {
-        if (value.equals("lower")) { return NAMES_LOWERCASE; }
-        if (value.equals("upper")) { return NAMES_UPPERCASE; }
+        if (value.equals("lower")) {
+            return NAMES_LOWERCASE;
+        }
+        if (value.equals("upper")) {
+            return NAMES_UPPERCASE;
+        }
         return NAMES_NO_CHANGE;
-    } // getNamesValue(String):short
+    }
 
     /** Modifies the given name based on the specified mode. */
     protected static String modifyName(String name, short mode) {
@@ -380,7 +371,7 @@ public class NamespaceBinder
             case NAMES_LOWERCASE -> name.toLowerCase(Locale.ENGLISH);
             default -> name;
         };
-    } // modifyName(String,short):String
+    }
 
     //
     // Protected methods
@@ -402,17 +393,16 @@ public class NamespaceBinder
                 int anamelen = aname.length();
 
                 // get parts
-                String aprefix = anamelen > 5 ? aname.substring(0,5) : null;
+                String aprefix = anamelen > 5 ? aname.substring(0, 5) : null;
                 String alocal = anamelen > 5 ? aname.substring(6) : aname;
                 String avalue = attrs.getValue(i);
-                
+
                 // re-case parts and set them back into attributes
                 if (anamelen > 5) {
                     aprefix = modifyName(aprefix, NAMES_LOWERCASE);
                     alocal = modifyName(alocal, fNamesElems);
                     aname = aprefix + ':' + alocal;
-                }
-                else {
+                } else {
                     alocal = modifyName(alocal, NAMES_LOWERCASE);
                     aname = alocal;
                 }
@@ -422,9 +412,9 @@ public class NamespaceBinder
                 // declare prefix
                 String prefix = !alocal.equals(aname) ? alocal : "";
                 String uri = !avalue.isEmpty() ? avalue : null;
-                if (fOverrideNamespaces && 
-                    prefix.equals(element.prefix) &&
-                    HTMLElements.getElement(element.localpart, null) != null) {
+                if (fOverrideNamespaces &&
+                        prefix.equals(element.prefix) &&
+                        HTMLElements.getElement(element.localpart, null) != null) {
                     uri = fNamespacesURI;
                 }
                 fNamespaceContext.declarePrefix(prefix, uri);
@@ -445,11 +435,9 @@ public class NamespaceBinder
 
         // do we need to insert namespace bindings?
         if (fInsertNamespaces && attrs != null &&
-            HTMLElements.getElement(element.localpart,null) != null) {
-            if (element.prefix == null || 
-                fNamespaceContext.getURI(element.prefix) == null) {
-                String xmlns = "xmlns" + ((element.prefix != null)
-                             ? ":"+element.prefix : "");
+                HTMLElements.getElement(element.localpart, null) != null) {
+            if (element.prefix == null || fNamespaceContext.getURI(element.prefix) == null) {
+                String xmlns = "xmlns" + ((element.prefix != null) ? ":" + element.prefix : "");
                 fQName.setValues(null, xmlns, xmlns, null);
                 attrs.addAttribute(fQName, "CDATA", fNamespacesURI);
                 bindNamespaces(element, attrs);
@@ -462,8 +450,7 @@ public class NamespaceBinder
         for (int i = 0; i < attrCount; i++) {
             attrs.getName(i, fQName);
             splitQName(fQName);
-            prefix = !fQName.rawname.equals("xmlns")
-                   ? (fQName.prefix != null ? fQName.prefix : "") : "xmlns";
+            prefix = !fQName.rawname.equals("xmlns") ? (fQName.prefix != null ? fQName.prefix : "") : "xmlns";
             // PATCH: Joseph Walton
             if (!prefix.isEmpty()) {
                 fQName.uri = prefix.equals("xml") ? XML_URI : fNamespaceContext.getURI(prefix);
@@ -475,20 +462,18 @@ public class NamespaceBinder
             }
             attrs.setName(i, fQName);
         }
-
-    } // bindNamespaces(QName,XMLAttributes)
+    }
 
     //
     // Classes
     //
 
     /**
-     * This namespace context object implements the old and new XNI 
+     * This namespace context object implements the old and new XNI
      * <code>NamespaceContext</code> interface methods so that it can
      * be used across all versions of Xerces2.
      */
-    public static class NamespaceSupport
-        implements NamespaceContext {
+    public static class NamespaceSupport implements NamespaceContext {
 
         //
         // Data
@@ -512,7 +497,7 @@ public class NamespaceBinder
             pushContext();
             declarePrefix("xml", NamespaceContext.XML_URI);
             declarePrefix("xmlns", NamespaceContext.XMLNS_URI);
-        } // <init>()
+        }
 
         //
         // NamespaceContext methods
@@ -522,36 +507,36 @@ public class NamespaceBinder
 
         /** Get URI. */
         public String getURI(String prefix) {
-            for (int i = fLevels[fTop]-1; i >= 0; i--) {
+            for (int i = fLevels[fTop] - 1; i >= 0; i--) {
                 Entry entry = fEntries[i];
                 if (entry.prefix.equals(prefix)) {
                     return entry.uri;
                 }
             }
             return null;
-        } // getURI(String):String
+        }
 
         /** Get declared prefix count. */
         public int getDeclaredPrefixCount() {
-            return fLevels[fTop] - fLevels[fTop-1];
-        } // getDeclaredPrefixCount():int
+            return fLevels[fTop] - fLevels[fTop - 1];
+        }
 
         /** Get declared prefix at. */
         public String getDeclaredPrefixAt(int index) {
-            return fEntries[fLevels[fTop-1] + index].prefix;
-        } // getDeclaredPrefixAt(int):String
+            return fEntries[fLevels[fTop - 1] + index].prefix;
+        }
 
         /** Get parent context. */
         public NamespaceContext getParentContext() {
             return this;
-        } // getParentContext():NamespaceContext
+        }
 
         // since Xerces #.#.# (new XNI namespaces)
 
         /** Reset. */
         public void reset() {
-            fLevels[fTop = 1] = fLevels[fTop-1];
-        } // reset()
+            fLevels[fTop = 1] = fLevels[fTop - 1];
+        }
 
         /** Push context. */
         public void pushContext() {
@@ -560,15 +545,15 @@ public class NamespaceBinder
                 System.arraycopy(fLevels, 0, iarray, 0, fLevels.length);
                 fLevels = iarray;
             }
-            fLevels[fTop] = fLevels[fTop-1];
-        } // pushContext()
+            fLevels[fTop] = fLevels[fTop - 1];
+        }
 
         /** Pop context. */
         public void popContext() {
             if (fTop > 1) {
-				fTop--;
-			}
-        } // popContext()
+                fTop--;
+            }
+        }
 
         /** Declare prefix. */
         public boolean declarePrefix(String prefix, String uri) {
@@ -587,18 +572,18 @@ public class NamespaceBinder
             }
             fEntries[fLevels[fTop]++] = entry;
             return true;
-        } // declarePrefix(String,String):boolean
+        }
 
         /** Get prefix. */
         public String getPrefix(String uri) {
-            for (int i = fLevels[fTop]-1; i >= 0; i--) {
+            for (int i = fLevels[fTop] - 1; i >= 0; i--) {
                 Entry entry = fEntries[i];
                 if (entry.uri.equals(uri)) {
                     return entry.prefix;
                 }
             }
             return null;
-        } // getPrefix(String):String
+        }
 
         /** Get all prefixes. */
         public Enumeration<String> getAllPrefixes() {
@@ -610,7 +595,7 @@ public class NamespaceBinder
                 }
             }
             return Collections.enumeration(prefixes);
-        } // getAllPrefixes():Enumeration
+        }
 
         //
         // Classes
@@ -637,10 +622,7 @@ public class NamespaceBinder
             public Entry(String prefix, String uri) {
                 this.prefix = prefix;
                 this.uri = uri;
-            } // <init>(String,String)
-
-        } // class Entry
-
-    } // class NamespaceSupport
-
-} // class NamespaceBinder
+            }
+        }
+    }
+}

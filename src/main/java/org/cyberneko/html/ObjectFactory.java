@@ -1,12 +1,12 @@
 /*
  * Copyright 2001-2008 The Apache Software Foundation.
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -25,6 +25,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+
 
 /**
  * This class is duplicated for each JAXP subpackage so keep it in sync.
@@ -51,14 +52,15 @@ class ObjectFactory {
 
     /** Set to true for debugging */
     private static final boolean DEBUG = false;
-    
+
     /**
      * Default columns per line.
      */
     private static final int DEFAULT_LINE_LENGTH = 80;
 
-    /** cache the contents of the xerces.properties file.
-     *  Until an attempt has been made to read this file, this will
+    /**
+     * cache the contents of the xerces.properties file.
+     * Until an attempt has been made to read this file, this will
      * be null; if the file does not exist or we encounter some other error
      * during the read, this will be empty.
      */
@@ -84,19 +86,16 @@ class ObjectFactory {
      *  <li>use fallback classname
      * </ol>
      *
+     * @param factoryId         Name of the factory to find, same as
+     *                          a property name
+     * @param fallbackClassName Implementation class name, if nothing else
+     *                          is found.  Use null to mean no fallback.
      * @return Class object of factory, never null
-     *
-     * @param factoryId             Name of the factory to find, same as
-     *                              a property name
-     * @param fallbackClassName     Implementation class name, if nothing else
-     *                              is found.  Use null to mean no fallback.
-     *
-     * @exception ObjectFactory.ConfigurationError
+     * @throws ObjectFactory.ConfigurationError
      */
-    static Object createObject(String factoryId, String fallbackClassName)
-        throws ConfigurationError {
+    static Object createObject(String factoryId, String fallbackClassName) throws ConfigurationError {
         return createObject(factoryId, null, fallbackClassName);
-    } // createObject(String,String):Object
+    }
 
     /**
      * Finds the implementation Class object in the specified order.  The
@@ -108,23 +107,18 @@ class ObjectFactory {
      *  <li>use fallback classname
      * </ol>
      *
-     * @return Class object of factory, never null
-     *
-     * @param factoryId             Name of the factory to find, same as
-     *                              a property name
+     * @param factoryId          Name of the factory to find, same as
+     *                           a property name
      * @param propertiesFilename The filename in the $java.home/lib directory
      *                           of the properties file.  If none specified,
      *                           ${java.home}/lib/xerces.properties will be used.
-     * @param fallbackClassName     Implementation class name, if nothing else
-     *                              is found.  Use null to mean no fallback.
-     *
-     * @exception ObjectFactory.ConfigurationError
+     * @param fallbackClassName  Implementation class name, if nothing else
+     *                           is found.  Use null to mean no fallback.
+     * @return Class object of factory, never null
+     * @throws ObjectFactory.ConfigurationError
      */
-    static Object createObject(String factoryId,
-                                      String propertiesFilename,
-                                      String fallbackClassName)
-        throws ConfigurationError
-    {
+    static Object createObject(String factoryId, String propertiesFilename, String fallbackClassName)
+            throws ConfigurationError {
         if (DEBUG) debugPrintln("debug is on");
 
         ClassLoader cl = findClassLoader();
@@ -143,8 +137,7 @@ class ObjectFactory {
             Path propertiesFile = null;
             boolean propertiesFileExists = false;
             String javah = System.getProperty("java.home");
-            propertiesFilename = javah + File.separator +
-                "lib" + File.separator + DEFAULT_PROPERTIES_FILENAME;
+            propertiesFilename = javah + File.separator + "lib" + File.separator + DEFAULT_PROPERTIES_FILENAME;
             propertiesFile = Path.of(propertiesFilename);
             propertiesFileExists = Files.exists(propertiesFile);
 
@@ -152,40 +145,39 @@ class ObjectFactory {
                 boolean loadProperties = false;
                 try {
                     // file existed last time
-                    if(fLastModified >= 0) {
-                        if(propertiesFileExists &&
+                    if (fLastModified >= 0) {
+                        if (propertiesFileExists &&
                                 (fLastModified < (fLastModified = Files.getLastModifiedTime(propertiesFile).toMillis()))) {
                             loadProperties = true;
                         } else {
                             // file has stopped existing...
-                            if(!propertiesFileExists) {
+                            if (!propertiesFileExists) {
                                 fLastModified = -1;
                                 fXercesProperties = null;
-                            } // else, file wasn't modified!
+                            }
                         }
                     } else {
                         // file has started to exist:
-                        if(propertiesFileExists) {
+                        if (propertiesFileExists) {
                             loadProperties = true;
                             fLastModified = Files.getLastModifiedTime(propertiesFile).toMillis();
-                        } // else, nothing's changed
+                        }
                     }
-                    if(loadProperties) {
+                    if (loadProperties) {
                         // must never have attempted to read xerces.properties before (or it's outdeated)
                         fXercesProperties = new Properties();
                         InputStream fis = Files.newInputStream(propertiesFile);
                         fXercesProperties.load(fis);
                         fis.close();
                     }
-	            } catch (IOException x) {
-	                fXercesProperties = null;
-	                fLastModified = -1;
-                    // assert(x instanceof FileNotFoundException
-	                //        || x instanceof SecurityException)
-	                // In both cases, ignore and continue w/ next location
-	            }
+                } catch (IOException x) {
+                    fXercesProperties = null;
+                    fLastModified = -1;
+                    // assert(x instanceof FileNotFoundException || x instanceof SecurityException)
+                    // In both cases, ignore and continue w/ next location
+                }
             }
-            if(fXercesProperties != null) {
+            if (fXercesProperties != null) {
                 factoryClassName = fXercesProperties.getProperty(factoryId);
             }
         } else {
@@ -196,8 +188,7 @@ class ObjectFactory {
                 fis.close();
                 factoryClassName = props.getProperty(factoryId);
             } catch (Exception x) {
-                // assert(x instanceof FileNotFoundException
-                //        || x instanceof SecurityException)
+                // assert(x instanceof FileNotFoundException || x instanceof SecurityException)
                 // In both cases, ignore and continue w/ next location
             }
         }
@@ -213,13 +204,12 @@ class ObjectFactory {
         }
 
         if (fallbackClassName == null) {
-            throw new ConfigurationError(
-                "Provider for " + factoryId + " cannot be found", null);
+            throw new ConfigurationError("Provider for " + factoryId + " cannot be found", null);
         }
 
         if (DEBUG) debugPrintln("using fallback, value=" + fallbackClassName);
         return newInstance(fallbackClassName, cl, true);
-    } // createObject(String,String,String):Object
+    }
 
     //
     // Private static methods
@@ -230,15 +220,13 @@ class ObjectFactory {
         if (DEBUG) {
             System.err.println("JAXP: " + msg);
         }
-    } // debugPrintln(String)
+    }
 
     /**
      * Figure out which ClassLoader to use.  For JDK 1.2 and later use
      * the context ClassLoader.
      */
-    static ClassLoader findClassLoader()
-        throws ConfigurationError
-    {
+    static ClassLoader findClassLoader() throws ConfigurationError {
         SecuritySupport ss = SecuritySupport.getInstance();
 
         // Figure out which ClassLoader to use for loading the provider
@@ -290,51 +278,42 @@ class ObjectFactory {
         // Assert: Context ClassLoader not in chain of
         // boot/extension/system ClassLoaders
         return context;
-    } // findClassLoader():ClassLoader
+    }
 
     /**
      * Create an instance of a class using the specified ClassLoader
      */
-    static Object newInstance(String className, ClassLoader cl,
-                                      boolean doFallback)
-        throws ConfigurationError
-    {
+    static Object newInstance(String className, ClassLoader cl, boolean doFallback) throws ConfigurationError {
         // assert(className != null);
-        try{
+        try {
             Class<?> providerClass = findProviderClass(className, cl, doFallback);
             Object instance = providerClass.getDeclaredConstructor().newInstance();
-            if (DEBUG) debugPrintln("created new instance of " + providerClass +
-                   " using ClassLoader: " + cl);
+            if (DEBUG) debugPrintln("created new instance of " + providerClass + " using ClassLoader: " + cl);
             return instance;
         } catch (ClassNotFoundException x) {
-            throw new ConfigurationError(
-                "Provider " + className + " not found", x);
+            throw new ConfigurationError("Provider " + className + " not found", x);
         } catch (Exception x) {
-            throw new ConfigurationError(
-                "Provider " + className + " could not be instantiated: " + x,
-                x);
+            throw new ConfigurationError("Provider " + className + " could not be instantiated: " + x, x);
         }
     }
 
     /**
      * Find a Class using the specified ClassLoader
      */
-    static Class<?> findProviderClass(String className, ClassLoader cl,
-                                      boolean doFallback)
-        throws ClassNotFoundException, ConfigurationError
-    {
+    static Class<?> findProviderClass(String className, ClassLoader cl, boolean doFallback)
+            throws ClassNotFoundException, ConfigurationError {
         //throw security exception if the calling thread is not allowed to access the package
         //restrict the access to package as speicified in java.security policy
         SecurityManager security = System.getSecurityManager();
-        try{
+        try {
             if (security != null) {
                 int lastDot = className.lastIndexOf(".");
                 String packageName = className;
                 if (lastDot != -1) packageName = className.substring(0, lastDot);
                 security.checkPackageAccess(packageName);
             }
-        }catch(SecurityException e){
-            throw e ;
+        } catch (SecurityException e) {
+            throw e;
         }
         Class<?> providerClass;
         if (cl == null) {
@@ -377,9 +356,7 @@ class ObjectFactory {
      *
      * @return instance of provider class if found or null
      */
-    private static Object findJarServiceProvider(String factoryId)
-        throws ConfigurationError
-    {
+    private static Object findJarServiceProvider(String factoryId) throws ConfigurationError {
         SecuritySupport ss = SecuritySupport.getInstance();
         String serviceId = "META-INF/services/" + factoryId;
         InputStream is = null;
@@ -403,8 +380,7 @@ class ObjectFactory {
             return null;
         }
 
-        if (DEBUG) debugPrintln("found jar resource=" + serviceId +
-               " using ClassLoader: " + cl);
+        if (DEBUG) debugPrintln("found jar resource=" + serviceId + " using ClassLoader: " + cl);
 
         // Read the service provider name in UTF-8 as specified in
         // the jar spec.  Unfortunately this fails in Microsoft
@@ -422,10 +398,9 @@ class ObjectFactory {
         // enough to keep us on the air until we're ready to
         // officially decommit from VJ++. [Edited comment from
         // jkesselm]
-        BufferedReader rd;
-        rd = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8), DEFAULT_LINE_LENGTH);
+        BufferedReader rd = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8), DEFAULT_LINE_LENGTH);
 
-        String factoryClassName = null;
+        String factoryClassName;
         try {
             // XXX Does not handle all possible input as specified by the
             // Jar Service Provider specification
@@ -436,10 +411,8 @@ class ObjectFactory {
             return null;
         }
 
-        if (factoryClassName != null &&
-                !factoryClassName.isEmpty()) {
-            if (DEBUG) debugPrintln("found in resource, value="
-                   + factoryClassName);
+        if (factoryClassName != null && !factoryClassName.isEmpty()) {
+            if (DEBUG) debugPrintln("found in resource, value=" + factoryClassName);
 
             // Note: here we do not want to fall back to the current
             // ClassLoader because we want to avoid the case where the
@@ -459,8 +432,7 @@ class ObjectFactory {
     /**
      * A configuration error.
      */
-    static class ConfigurationError
-        extends Error {
+    static class ConfigurationError extends Error {
 
         //
         // Data
@@ -480,7 +452,7 @@ class ObjectFactory {
         ConfigurationError(String msg, Exception x) {
             super(msg);
             this.exception = x;
-        } // <init>(String,Exception)
+        }
 
         //
         // methods
@@ -489,8 +461,6 @@ class ObjectFactory {
         /** Returns the exception associated to this error. */
         Exception getException() {
             return exception;
-        } // getException():Exception
-
-    } // class ConfigurationError
-
-} // class ObjectFactory
+        }
+    }
+}

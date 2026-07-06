@@ -1,6 +1,6 @@
-/* 
+/*
  * Copyright 2002-2009 Andy Clark, Marc Guillemot
- * 
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -21,7 +21,6 @@ package org.cyberneko.html;
  * application through the XNI pipeline.
  *
  * @author Andy Clark
- *
  * @version $Id: HTMLEventInfo.java,v 1.4 2005/02/14 03:56:54 andyc Exp $
  */
 public interface HTMLEventInfo {
@@ -32,22 +31,22 @@ public interface HTMLEventInfo {
 
     // location information
 
-    /** Returns the line number of the beginning of this event.*/
+    /** Returns the line number of the beginning of this event. */
     int getBeginLineNumber();
 
-    /** Returns the column number of the beginning of this event.*/
+    /** Returns the column number of the beginning of this event. */
     int getBeginColumnNumber();
 
-    /** Returns the character offset of the beginning of this event.*/
+    /** Returns the character offset of the beginning of this event. */
     int getBeginCharacterOffset();
 
-    /** Returns the line number of the end of this event.*/
+    /** Returns the line number of the end of this event. */
     int getEndLineNumber();
 
-    /** Returns the column number of the end of this event.*/
+    /** Returns the column number of the end of this event. */
     int getEndColumnNumber();
 
-    /** Returns the character offset of the end of this event.*/
+    /** Returns the character offset of the end of this event. */
     int getEndCharacterOffset();
 
     // other information
@@ -60,8 +59,7 @@ public interface HTMLEventInfo {
      *
      * @author Andy Clark
      */
-    class SynthesizedItem
-        implements HTMLEventInfo {
+    class SynthesizedItem implements HTMLEventInfo {
 
         //
         // HTMLEventInfo methods
@@ -69,42 +67,42 @@ public interface HTMLEventInfo {
 
         // location information
 
-        /** Returns the line number of the beginning of this event.*/
+        /** Returns the line number of the beginning of this event. */
         public int getBeginLineNumber() {
             return -1;
-        } // getBeginLineNumber():int
+        }
 
-        /** Returns the column number of the beginning of this event.*/
-        public int getBeginColumnNumber() { 
+        /** Returns the column number of the beginning of this event. */
+        public int getBeginColumnNumber() {
             return -1;
-        } // getBeginColumnNumber():int
+        }
 
-        /** Returns the character offset of the beginning of this event.*/
-        public int getBeginCharacterOffset() { 
+        /** Returns the character offset of the beginning of this event. */
+        public int getBeginCharacterOffset() {
             return -1;
-        } // getBeginCharacterOffset():int
+        }
 
-        /** Returns the line number of the end of this event.*/
+        /** Returns the line number of the end of this event. */
         public int getEndLineNumber() {
             return -1;
-        } // getEndLineNumber():int
+        }
 
-        /** Returns the column number of the end of this event.*/
+        /** Returns the column number of the end of this event. */
         public int getEndColumnNumber() {
             return -1;
-        } // getEndColumnNumber():int
+        }
 
-        /** Returns the character offset of the end of this event.*/
-        public int getEndCharacterOffset() { 
+        /** Returns the character offset of the end of this event. */
+        public int getEndCharacterOffset() {
             return -1;
-        } // getEndCharacterOffset():int
+        }
 
         // other information
 
         /** Returns true if this corresponding event was synthesized. */
         public boolean isSynthesized() {
             return true;
-        } // isSynthesized():boolean
+        }
 
         //
         // Object methods
@@ -113,8 +111,6 @@ public interface HTMLEventInfo {
         /** Returns a string representation of this object. */
         public String toString() {
             return "synthesized";
-        } // toString():String
-
-    } // class SynthesizedItem
-
-} // interface HTMLEventInfo
+        }
+    }
+}
