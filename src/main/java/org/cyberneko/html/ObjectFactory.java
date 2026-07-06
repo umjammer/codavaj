@@ -18,10 +18,12 @@ package org.cyberneko.html;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Properties;
 
 /**
@@ -125,37 +127,26 @@ class ObjectFactory {
     {
         if (DEBUG) debugPrintln("debug is on");
 
-        SecuritySupport ss = SecuritySupport.getInstance();
         ClassLoader cl = findClassLoader();
 
         // Use the system property first
-        try {
-            String systemProp = ss.getSystemProperty(factoryId);
-            if (systemProp != null) {
-                if (DEBUG) debugPrintln("found system property, value=" + systemProp);
-                return newInstance(systemProp, cl, true);
-            }
-        } catch (SecurityException se) {
-            // Ignore and continue w/ next location
+        String systemProp = System.getProperty(factoryId);
+        if (systemProp != null) {
+            if (DEBUG) debugPrintln("found system property, value=" + systemProp);
+            return newInstance(systemProp, cl, true);
         }
 
         // Try to read from propertiesFilename, or $java.home/lib/xerces.properties
         String factoryClassName = null;
         // no properties file name specified; use $JAVA_HOME/lib/xerces.properties:
         if (propertiesFilename == null) {
-            File propertiesFile = null;
+            Path propertiesFile = null;
             boolean propertiesFileExists = false;
-            try {
-                String javah = ss.getSystemProperty("java.home");
-                propertiesFilename = javah + File.separator +
-                    "lib" + File.separator + DEFAULT_PROPERTIES_FILENAME;
-                propertiesFile = new File(propertiesFilename);
-                propertiesFileExists = ss.getFileExists(propertiesFile);
-            } catch (SecurityException e) {
-                // try again...
-                fLastModified = -1;
-                fXercesProperties = null;
-            }
+            String javah = System.getProperty("java.home");
+            propertiesFilename = javah + File.separator +
+                "lib" + File.separator + DEFAULT_PROPERTIES_FILENAME;
+            propertiesFile = Path.of(propertiesFilename);
+            propertiesFileExists = Files.exists(propertiesFile);
 
             synchronized (ObjectFactory.class) {
                 boolean loadProperties = false;
@@ -163,7 +154,7 @@ class ObjectFactory {
                     // file existed last time
                     if(fLastModified >= 0) {
                         if(propertiesFileExists &&
-                                (fLastModified < (fLastModified = ss.getLastModified(propertiesFile)))) {
+                                (fLastModified < (fLastModified = Files.getLastModifiedTime(propertiesFile).toMillis()))) {
                             loadProperties = true;
                         } else {
                             // file has stopped existing...
@@ -176,17 +167,17 @@ class ObjectFactory {
                         // file has started to exist:
                         if(propertiesFileExists) {
                             loadProperties = true;
-                            fLastModified = ss.getLastModified(propertiesFile);
+                            fLastModified = Files.getLastModifiedTime(propertiesFile).toMillis();
                         } // else, nothing's changed
                     }
                     if(loadProperties) {
                         // must never have attempted to read xerces.properties before (or it's outdeated)
                         fXercesProperties = new Properties();
-                        FileInputStream fis = ss.getFileInputStream(propertiesFile);
+                        InputStream fis = Files.newInputStream(propertiesFile);
                         fXercesProperties.load(fis);
                         fis.close();
                     }
-	            } catch (Exception x) {
+	            } catch (IOException x) {
 	                fXercesProperties = null;
 	                fLastModified = -1;
                     // assert(x instanceof FileNotFoundException
@@ -199,7 +190,7 @@ class ObjectFactory {
             }
         } else {
             try {
-                FileInputStream fis = ss.getFileInputStream(new File(propertiesFilename));
+                InputStream fis = Files.newInputStream(Path.of(propertiesFilename));
                 Properties props = new Properties();
                 props.load(fis);
                 fis.close();
@@ -294,7 +285,7 @@ class ObjectFactory {
             // Check for any extension ClassLoaders in chain up to
             // boot ClassLoader
             chain = ss.getParentClassLoader(chain);
-        };
+        }
 
         // Assert: Context ClassLoader not in chain of
         // boot/extension/system ClassLoaders
@@ -310,8 +301,8 @@ class ObjectFactory {
     {
         // assert(className != null);
         try{
-            Class providerClass = findProviderClass(className, cl, doFallback);
-            Object instance = providerClass.newInstance();
+            Class<?> providerClass = findProviderClass(className, cl, doFallback);
+            Object instance = providerClass.getDeclaredConstructor().newInstance();
             if (DEBUG) debugPrintln("created new instance of " + providerClass +
                    " using ClassLoader: " + cl);
             return instance;
@@ -328,7 +319,7 @@ class ObjectFactory {
     /**
      * Find a Class using the specified ClassLoader
      */
-    static Class findProviderClass(String className, ClassLoader cl,
+    static Class<?> findProviderClass(String className, ClassLoader cl,
                                       boolean doFallback)
         throws ClassNotFoundException, ConfigurationError
     {
@@ -337,7 +328,7 @@ class ObjectFactory {
         SecurityManager security = System.getSecurityManager();
         try{
             if (security != null) {
-                final int lastDot = className.lastIndexOf(".");
+                int lastDot = className.lastIndexOf(".");
                 String packageName = className;
                 if (lastDot != -1) packageName = className.substring(0, lastDot);
                 security.checkPackageAccess(packageName);
@@ -345,7 +336,7 @@ class ObjectFactory {
         }catch(SecurityException e){
             throw e ;
         }
-        Class providerClass;
+        Class<?> providerClass;
         if (cl == null) {
             // XXX Use the bootstrap ClassLoader.  There is no way to
             // load a class using the bootstrap ClassLoader that works
@@ -432,11 +423,7 @@ class ObjectFactory {
         // officially decommit from VJ++. [Edited comment from
         // jkesselm]
         BufferedReader rd;
-        try {
-            rd = new BufferedReader(new InputStreamReader(is, "UTF-8"), DEFAULT_LINE_LENGTH);
-        } catch (java.io.UnsupportedEncodingException e) {
-            rd = new BufferedReader(new InputStreamReader(is), DEFAULT_LINE_LENGTH);
-        }
+        rd = new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8), DEFAULT_LINE_LENGTH);
 
         String factoryClassName = null;
         try {
@@ -450,7 +437,7 @@ class ObjectFactory {
         }
 
         if (factoryClassName != null &&
-            ! "".equals(factoryClassName)) {
+                !factoryClassName.isEmpty()) {
             if (DEBUG) debugPrintln("found in resource, value="
                    + factoryClassName);
 
@@ -480,7 +467,7 @@ class ObjectFactory {
         //
 
         /** Exception. */
-        private Exception exception;
+        private final Exception exception;
 
         //
         // Constructors

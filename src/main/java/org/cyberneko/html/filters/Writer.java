@@ -20,6 +20,8 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.apache.xerces.xni.Augmentations;
 import org.apache.xerces.xni.NamespaceContext;
@@ -333,7 +335,7 @@ public class Writer
         // modify META[@http-equiv='content-type']/@content value
         int contentIndex = -1;
         String originalContent = null;
-        if (element.rawname.toLowerCase().equals("meta")) {
+        if (element.rawname.equalsIgnoreCase("meta")) {
             String httpEquiv = null;
             int length = attributes.getLength();
             for (int i = 0; i < length; i++) {
@@ -345,7 +347,7 @@ public class Writer
                     contentIndex = i;
                 }
             }
-            if (httpEquiv != null && httpEquiv.toLowerCase().equals("content-type")) {
+            if (httpEquiv != null && httpEquiv.equalsIgnoreCase("content-type")) {
                 fSeenHttpEquiv = true;
                 String content = null;
                 if (contentIndex != -1) {
@@ -424,37 +426,37 @@ public class Writer
         boolean purify = false;
         for (int i = 0; i < argv.length; i++) {
             String arg = argv[i];
-            if (arg.equals("-ie")) {
-                iencoding = argv[++i];
-                continue;
+            switch (arg) {
+                case "-ie" -> {
+                    iencoding = argv[++i];
+                    continue;
+                }
+                case "-e", "-oe" -> {
+                    oencoding = argv[++i];
+                    continue;
+                }
+                case "-i" -> {
+                    identity = true;
+                    continue;
+                }
+                case "-p" -> {
+                    purify = true;
+                    continue;
+                }
+                case "-h" -> {
+                    printUsage();
+                    System.exit(1);
+                }
             }
-            if (arg.equals("-e") || arg.equals("-oe")) {
-                oencoding = argv[++i];
-                continue;
-            }
-            if (arg.equals("-i")) {
-                identity = true;
-                continue;
-            }
-            if (arg.equals("-p")) {
-                purify = true;
-                continue;
-            }
-            if (arg.equals("-h")) {
-                printUsage();
-                System.exit(1);
-            }
-            java.util.Vector filtersVector = new java.util.Vector(2);
+            List<XMLDocumentFilter> filtersVector = new ArrayList<>(2);
             if (identity) {
-                filtersVector.addElement(new Identity());
+                filtersVector.add(new Identity());
             }
             else if (purify) {
-                filtersVector.addElement(new Purifier());
+                filtersVector.add(new Purifier());
             }
-            filtersVector.addElement(new Writer(System.out, oencoding));
-            XMLDocumentFilter[] filters = 
-                new XMLDocumentFilter[filtersVector.size()];
-            filtersVector.copyInto(filters);
+            filtersVector.add(new Writer(System.out, oencoding));
+            XMLDocumentFilter[] filters = filtersVector.toArray(XMLDocumentFilter[]::new);
             parser.setProperty(FILTERS, filters);
             XMLInputSource source = new XMLInputSource(null, arg, null);
             source.setEncoding(iencoding);

@@ -42,14 +42,14 @@ public abstract class XercesBridge
 	
     private static XercesBridge makeInstance()
     {
-        final String[] classNames = {
+        String[] classNames = {
             "org.cyberneko.html.xercesbridge.XercesBridge_2_3",
             "org.cyberneko.html.xercesbridge.XercesBridge_2_2"
         };
 
         for (int i = 0; i != classNames.length; ++i) {
-            final String className = classNames[i];
-        	final XercesBridge bridge = newInstanceOrNull(className);
+            String className = classNames[i];
+        	XercesBridge bridge = newInstanceOrNull(className);
             if (bridge != null) {
                 return bridge;
             }
@@ -57,18 +57,13 @@ public abstract class XercesBridge
         throw new IllegalStateException("Failed to create XercesBridge instance");
     }
 
-	private static XercesBridge newInstanceOrNull(final String className) {
+	private static XercesBridge newInstanceOrNull(String className) {
 		try {
-			return (XercesBridge) Class.forName(className).newInstance();
+			return (XercesBridge) Class.forName(className).getDeclaredConstructor().newInstance();
 	    } 
-		catch (ClassNotFoundException ex) { }
-		catch (SecurityException ex) { } 
-		catch (LinkageError ex) { } 
-		catch (IllegalArgumentException e) { }
-		catch (IllegalAccessException e) { }
-		catch (InstantiationException e) { }
-		
-		return null;
+		catch (Exception ignored) { }
+
+        return null;
 	}
 	/**
      * Default implementation does nothing

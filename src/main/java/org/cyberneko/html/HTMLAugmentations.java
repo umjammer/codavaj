@@ -16,10 +16,13 @@
 
 package org.cyberneko.html;
 
+import java.util.Collections;
 import java.util.Enumeration;
-import java.util.Hashtable;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.apache.xerces.xni.Augmentations;
+
 
 /**
  * This class is here to overcome the XNI changes to the 
@@ -43,7 +46,7 @@ public class HTMLAugmentations implements Augmentations {
     //
 
     /** Augmentation items. */
-    protected final Hashtable fItems = new Hashtable();
+    protected final Map<String, Object> fItems = new HashMap<>();
 
     //
     // Public methods
@@ -56,9 +59,9 @@ public class HTMLAugmentations implements Augmentations {
      * Copy constructor
      * @param augs the object to copy
      */
-    HTMLAugmentations(final Augmentations augs) {
-    	for (final Enumeration keys=augs.keys(); keys.hasMoreElements(); ) {
-    		final String key = (String) keys.nextElement();
+    HTMLAugmentations(Augmentations augs) {
+    	for (Enumeration<?> keys = augs.keys(); keys.hasMoreElements(); ) {
+    		String key = (String) keys.nextElement();
     		Object value = augs.getItem(key);
     		if (value instanceof HTMLScanner.LocationItem) {
     			value = new HTMLScanner.LocationItem((HTMLScanner.LocationItem) value);
@@ -127,8 +130,8 @@ public class HTMLAugmentations implements Augmentations {
     /**
      * Returns an enumeration of the keys in the Augmentations structure.
      */
-    public Enumeration keys() {
-        return fItems.keys();
+    public Enumeration<String> keys() {
+        return Collections.enumeration(fItems.keySet());
     } // keys():Enumeration
 
 } // class HTMLAugmentations

@@ -16,7 +16,6 @@
 package org.cyberneko.html;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 import org.apache.xerces.xni.Augmentations;
@@ -37,26 +36,26 @@ class LostText
 	 */
 	static class Entry
 	{
-    	private XMLString text_;
+    	private final XMLString text_;
     	private Augmentations augs_;
 
-    	public Entry(final XMLString text, final Augmentations augs)
+    	public Entry(XMLString text, Augmentations augs)
     	{
-    		final char[] chars = new char[text.length];
+    		char[] chars = new char[text.length];
     		System.arraycopy(text.ch, text.offset, chars, 0, text.length);
     		text_ = new XMLString(chars, 0, chars.length);
     		if (augs != null)
     			augs_ = new HTMLAugmentations(augs);
     	}
 	}
-	private final List entries = new ArrayList();
+	private final List<Entry> entries = new ArrayList<>();
 
 	/**
 	 * Adds some text that need to be re-feed later. The information gets copied.
 	 */
-	public void add(final XMLString text, final Augmentations augs)
+	public void add(XMLString text, Augmentations augs)
 	{
-		if (!entries.isEmpty() || text.toString().trim().length() > 0)
+		if (!entries.isEmpty() || !text.toString().trim().isEmpty())
 			entries.add(new Entry(text, augs));
 	}
 	
@@ -64,11 +63,10 @@ class LostText
 	 * Pushes the characters into the {@link XMLDocumentHandler}
 	 * @param tagBalancer the tag balancer that will receive the events
 	 */
-	public void refeed(final XMLDocumentHandler tagBalancer) {
-		for (final Iterator iter = entries.iterator(); iter.hasNext();) {
-			final LostText.Entry entry = (LostText.Entry) iter.next();
-			tagBalancer.characters(entry.text_, entry.augs_);
-		}
+	public void refeed(XMLDocumentHandler tagBalancer) {
+        for (Entry entry : entries) {
+            tagBalancer.characters(entry.text_, entry.augs_);
+        }
 		// not needed anymore once it has been used -> clear to free memory
 		entries.clear();
 	}

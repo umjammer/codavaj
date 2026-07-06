@@ -474,11 +474,9 @@ public class HTMLElements {
         };
 
         // keep contiguous list of elements for lookups by code
-        for (int i = 0; i < ELEMENTS_ARRAY.length; i++) {
-            Element[] elements = ELEMENTS_ARRAY[i];
+        for (Element[] elements : ELEMENTS_ARRAY) {
             if (elements != null) {
-                for (int j = 0; j < elements.length; j++) {
-                    Element element = elements[j];
+                for (Element element : elements) {
                     ELEMENTS.addElement(element);
                 }
             }
@@ -508,7 +506,7 @@ public class HTMLElements {
      *
      * @param code The element code.
      */
-    public static final Element getElement(final short code) {
+    public static Element getElement(short code) {
         return ELEMENTS.data[code];
     } // getElement(short):Element
 
@@ -517,7 +515,7 @@ public class HTMLElements {
      *
      * @param ename The element name.
      */
-    public static final Element getElement(final String ename) {
+    public static Element getElement(String ename) {
         Element element = getElement(ename, NO_SUCH_ELEMENT);
         if (element == NO_SUCH_ELEMENT) {
             element = new Element(UNKNOWN, ename.toUpperCase(),  Element.CONTAINER, new short[]{BODY,HEAD}/*HTML*/, null);
@@ -533,9 +531,9 @@ public class HTMLElements {
      * @param ename The element name.
      * @param element The default element to return if not found.
      */
-    public static final Element getElement(final String ename, final Element element) {
+    public static Element getElement(String ename, Element element) {
 
-        if (ename.length() > 0) {
+        if (!ename.isEmpty()) {
             int c = ename.charAt(0);
             if (c >= 'a' && c <= 'z') {
                 c = 'A' + c - 'a';
@@ -543,8 +541,7 @@ public class HTMLElements {
             if (c >= 'A' && c <= 'Z') {
                 Element[] elements = ELEMENTS_ARRAY[c - 'A'];
                 if (elements != null) {
-                    for (int i = 0; i < elements.length; i++) {
-                        Element elem = elements[i];
+                    for (Element elem : elements) {
                         if (elem.name.equalsIgnoreCase(ename)) {
                             return elem;
                         }
@@ -591,13 +588,13 @@ public class HTMLElements {
         //
 
         /** The element code. */
-        public short code;
+        public final short code;
 
         /** The element name. */
-        public String name;
+        public final String name;
 
         /** Informational flags. */
-        public int flags;
+        public final int flags;
 
         /** Parent elements. */
         public short[] parentCodes;
@@ -606,10 +603,10 @@ public class HTMLElements {
         public Element[] parent;
 
         /** The bounding element code. */
-        public short bounds;
+        public final short bounds;
 
         /** List of elements this element can close. */
-        public short[] closes;
+        public final short[] closes;
 
         //
         // Constructors
@@ -624,8 +621,8 @@ public class HTMLElements {
          * @param parent Natural closing parent name.
          * @param closes List of elements this element can close.
          */
-        public Element(final short code, final String name, final int flags, 
-        		final short parent, final short[] closes) {
+        public Element(short code, String name, int flags,
+                       short parent, short[] closes) {
             this(code, name, flags, new short[]{parent}, (short)-1, closes);
         } // <init>(short,String,int,short,short[]);
 
@@ -638,8 +635,8 @@ public class HTMLElements {
          * @param parent Natural closing parent name.
          * @param closes List of elements this element can close.
          */
-        public Element(final short code, final String name, final int flags, 
-        		final short parent, final short bounds, final short[] closes) {
+        public Element(short code, String name, int flags,
+                       short parent, short bounds, short[] closes) {
             this(code, name, flags, new short[]{parent}, bounds, closes);
         } // <init>(short,String,int,short,short,short[])
 
@@ -652,8 +649,8 @@ public class HTMLElements {
          * @param parents Natural closing parent names.
          * @param closes List of elements this element can close.
          */
-        public Element(final short code, final String name, final int flags, 
-        		final short[] parents, final short[] closes) {
+        public Element(short code, String name, int flags,
+                       short[] parents, short[] closes) {
             this(code, name, flags, parents, (short)-1, closes);
         } // <init>(short,String,int,short[],short[])
 
@@ -666,8 +663,8 @@ public class HTMLElements {
          * @param parents Natural closing parent names.
          * @param closes List of elements this element can close.
          */
-        public Element(final short code, final String name, final int flags, 
-        		final short[] parents, final short bounds, final short[] closes) {
+        public Element(short code, String name, int flags,
+                       short[] parents, short bounds, short[] closes) {
             this.code = code;
             this.name = name;
             this.flags = flags;
@@ -714,10 +711,10 @@ public class HTMLElements {
          *
          * @param tag The element.
          */
-        public boolean closes(final short tag) {
+        public boolean closes(short tag) {
             if (closes != null) {
-                for (int i = 0; i < closes.length; i++) {
-                    if (closes[i] == tag) {
+                for (short close : closes) {
+                    if (close == tag) {
                         return true;
                     }
                 }
@@ -736,7 +733,7 @@ public class HTMLElements {
         } // hashCode():int
 
         /** Returns true if the objects are equal. */
-        public boolean equals(final Object o) {
+        public boolean equals(Object o) {
             return name.equals(o);
         } // equals(Object):boolean
 
@@ -752,13 +749,13 @@ public class HTMLElements {
          * @param element the element to test for "paternity"
          * @return <code>true</code> if <code>element</code> belongs to the {@link #parent}
          */
-		public boolean isParent(final Element element) {
+		public boolean isParent(Element element) {
 			if (parent == null)
 				return false;
-			for (int i=0; i<parent.length; ++i) {
-				if (element.code == parent[i].code)
-					return true;
-			}
+            for (Element value : parent) {
+                if (element.code == value.code)
+                    return true;
+            }
 			return false;
 		}
     } // class Element
@@ -781,7 +778,7 @@ public class HTMLElements {
         //
 
         /** Adds an element to list, resizing if necessary. */
-        public void addElement(final Element element) {
+        public void addElement(Element element) {
             if (size == data.length) {
                 Element[] newarray = new Element[size + 20];
                 System.arraycopy(data, 0, newarray, 0, size);

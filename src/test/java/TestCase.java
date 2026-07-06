@@ -7,7 +7,6 @@
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Scanner;
 import java.util.zip.CRC32;
 import java.util.zip.Checksum;
 
@@ -73,11 +72,11 @@ System.err.println(String.join(" ", pb.command()));
                 Process p = pb.start();
                 p.waitFor();
 
-                try (Scanner s = new Scanner(p.getInputStream())) {
-                    while (s.hasNextLine()) {
-                        System.err.println(s.nextLine());
-                    }
-                }
+//                try (Scanner s = new Scanner(p.getInputStream())) { // inheritIO
+//                    while (s.hasNextLine()) {
+//                        System.err.println(s.nextLine());
+//                    }
+//                }
             }
 
             assertEquals(checksum1.getValue(), checksum2.getValue(), version);

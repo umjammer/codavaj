@@ -33,34 +33,34 @@ public interface HTMLEventInfo {
     // location information
 
     /** Returns the line number of the beginning of this event.*/
-    public int getBeginLineNumber();
+    int getBeginLineNumber();
 
     /** Returns the column number of the beginning of this event.*/
-    public int getBeginColumnNumber();
+    int getBeginColumnNumber();
 
     /** Returns the character offset of the beginning of this event.*/
-    public int getBeginCharacterOffset();
+    int getBeginCharacterOffset();
 
     /** Returns the line number of the end of this event.*/
-    public int getEndLineNumber();
+    int getEndLineNumber();
 
     /** Returns the column number of the end of this event.*/
-    public int getEndColumnNumber();
+    int getEndColumnNumber();
 
     /** Returns the character offset of the end of this event.*/
-    public int getEndCharacterOffset();
+    int getEndCharacterOffset();
 
     // other information
 
     /** Returns true if this corresponding event was synthesized. */
-    public boolean isSynthesized();
+    boolean isSynthesized();
 
     /**
      * Synthesized infoset item.
      *
      * @author Andy Clark
      */
-    public static class SynthesizedItem
+    class SynthesizedItem
         implements HTMLEventInfo {
 
         //

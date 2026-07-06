@@ -104,7 +104,7 @@ public class DOMFragmentParser
     //
 
     /** Parser configuration. */
-    protected XMLParserConfiguration fParserConfiguration;
+    protected final XMLParserConfiguration fParserConfiguration;
 
     /** Document source. */
     protected XMLDocumentSource fDocumentSource;
@@ -390,13 +390,13 @@ public class DOMFragmentParser
     } // doctypeDecl(String,String,String,Augmentations)
 
     /** Processing instruction. */
-    public void processingInstruction(final String target, final XMLString data,
-    		final Augmentations augs)
+    public void processingInstruction(String target, XMLString data,
+                                      Augmentations augs)
         throws XNIException {
     	
-    	final String s = data.toString();
+    	String s = data.toString();
     	if (XMLChar.isValidName(s)) {
-            final ProcessingInstruction pi = fDocument.createProcessingInstruction(target, s);
+            ProcessingInstruction pi = fDocument.createProcessingInstruction(target, s);
             fCurrentNode.appendChild(pi);
     	}
     } // processingInstruction(String,XMLString,Augmentations)

@@ -16,14 +16,16 @@
 
 package org.codavaj.process.wget;
 
-import java.util.logging.Logger;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
+
 
 /**
  * A utility set for working with URL's from javadocs.
  */
 public class LinkUtils {
 
-    private static final Logger logger = Logger.getLogger(LinkUtils.class.getName());
+    private static final Logger logger = System.getLogger(LinkUtils.class.getName());
 
     /** Separator in URL's within javadocs. */
     protected static final String URL_SEPARATOR = "/";
@@ -58,12 +60,12 @@ public class LinkUtils {
         }
 
         if (!rootUrl.endsWith(URL_SEPARATOR)) {
-            logger.warning("Root url " + rootUrl + " is not normalized");
+            logger.log(Level.WARNING, "Root url " + rootUrl + " is not normalized");
 
             return null;
         }
 
-        if ("".equals(link.trim())) {
+        if (link.trim().isEmpty()) {
             return null;
         }
 
@@ -92,7 +94,7 @@ public class LinkUtils {
         //         : ./f/g
         //         : ../../f/g -> http://a/b/c/d/e/../../f/g
         if (link.startsWith(URL_SEPARATOR)) {
-            logger.fine("link absolute " + link);
+            logger.log(Level.DEBUG, "link absolute " + link);
 
             return null;
         }
@@ -115,19 +117,19 @@ public class LinkUtils {
         if (link.startsWith(path)) { // a
 
             String rel = link.substring(path.length());
-            logger.fine("(a)link: " + link + " -> " + rel);
+            logger.log(Level.DEBUG, "(a)link: " + link + " -> " + rel);
             link = rel;
         }
 
         if (link.startsWith("http") || link.startsWith("ftp") || link.startsWith("email")) {
             // link is not relative
-            logger.fine("link " + link + " is not relative - skipping.");
+            logger.log(Level.DEBUG, "link " + link + " is not relative - skipping.");
 
             return null;
         }
 
         if (link.contains("../")) {
-            logger.fine("cannot handle relative links with ../ - " + link);
+            logger.log(Level.DEBUG, "cannot handle relative links with ../ - " + link);
 
             return null;
         }
@@ -135,7 +137,7 @@ public class LinkUtils {
         String absoluteUrl = path + link;
         String relativeUrl = absoluteUrl.substring(rootUrl.length());
 
-        logger.info("relativeUrl " + relativeUrl);
+        logger.log(Level.INFO, "relativeUrl " + relativeUrl);
 
         return relativeUrl;
     }

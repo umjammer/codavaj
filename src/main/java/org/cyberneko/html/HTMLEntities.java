@@ -38,7 +38,7 @@ public class HTMLEntities {
     //
 
     /** Entities. */
-    protected static final Map ENTITIES;
+    protected static final Map<Object, Object> ENTITIES;
 
     /** Reverse mapping from characters to names. */
     protected static final IntProperties SEITITNE = new IntProperties();
@@ -48,7 +48,7 @@ public class HTMLEntities {
     //
 
     static {
-    	final Properties props = new Properties();
+    	Properties props = new Properties();
         // load entities
         load0(props, "res/HTMLlat1.properties");
         load0(props, "res/HTMLspecial.properties");
@@ -56,17 +56,17 @@ public class HTMLEntities {
         load0(props, "res/XMLbuiltin.properties");
 
         // store reverse mappings
-        final Enumeration keys = props.propertyNames();
+        Enumeration<?> keys = props.propertyNames();
         while (keys.hasMoreElements()) {
-        	final String key = (String)keys.nextElement();
-        	final String value = props.getProperty(key);
+        	String key = (String)keys.nextElement();
+        	String value = props.getProperty(key);
             if (value.length() == 1) {
-            	final int ivalue = value.charAt(0);
+            	int ivalue = value.charAt(0);
                 SEITITNE.put(ivalue, key);
             }
         }
         
-        ENTITIES = Collections.unmodifiableMap(new HashMap(props));
+        ENTITIES = Collections.unmodifiableMap(new HashMap<>(props));
     }
 
     //
@@ -95,13 +95,13 @@ public class HTMLEntities {
     //
 
     /** Loads the entity values in the specified resource. */
-    private static void load0(final Properties props, final String filename) {
+    private static void load0(Properties props, String filename) {
         try {
-        	final InputStream stream = HTMLEntities.class.getResourceAsStream(filename);
+        	InputStream stream = HTMLEntities.class.getResourceAsStream(filename);
 			props.load(stream);
 			stream.close();
         }
-        catch (final IOException e) {
+        catch (IOException e) {
             System.err.println("error: unable to load resource \""+filename+"\"");
         }
     } // load0(String)
@@ -111,7 +111,7 @@ public class HTMLEntities {
     //
 
     static class IntProperties {
-        private Entry[] entries = new Entry[101];
+        private final Entry[] entries = new Entry[101];
         public void put(int key, String value) {
             int hash = key % entries.length;
             Entry entry = new Entry(key, value, entries[hash]);
@@ -129,9 +129,9 @@ public class HTMLEntities {
             return null;
         }
         static class Entry {
-            public int key;
-            public String value;
-            public Entry next;
+            public final int key;
+            public final String value;
+            public final Entry next;
             public Entry(int key, String value, Entry next) {
                 this.key = key;
                 this.value = value;

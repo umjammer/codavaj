@@ -35,7 +35,7 @@ import java.util.List;
  */
 public class WriterUtils {
 
-    private static String LINEFEED = System.getProperty("line.separator");
+    private static final String LINEFEED = System.getProperty("line.separator");
 
     /**
      * Formatted representation of the Type.
@@ -78,7 +78,7 @@ public class WriterUtils {
     }
 
     /** no need to be public method at interface or annotation */
-    private boolean isCondition1(Type type, Modifiable t) {
+    private static boolean isCondition1(Type type, Modifiable t) {
         if (t instanceof Method && (type.isAnnotation() || type.isInterface())) {
             return false;
         }
@@ -86,7 +86,7 @@ public class WriterUtils {
     }
 
     /** no need to be abstract method at interface or annotation */
-    private boolean isCondition2(Type type, Modifiable t) {
+    private static boolean isCondition2(Type type, Modifiable t) {
         if (t instanceof Method && (type.isAnnotation() || type.isInterface())) {
             return false;
         }
@@ -139,7 +139,7 @@ public class WriterUtils {
     }
 
     protected void printComment(List<String> commentText, int indentation) throws IOException {
-        if (commentText == null || commentText.size() == 0) {
+        if (commentText == null || commentText.isEmpty()) {
             return;
         }
 
@@ -228,11 +228,11 @@ public class WriterUtils {
         if (value instanceof String) {
             w.write("\"" + value + "\"");
         } else if (value instanceof Float) {
-            w.write("" + value + "f");
+            w.write(value + "f");
         } else if (value instanceof Double) {
-            w.write("" + value + "d");
+            w.write(value + "d");
         } else if (value instanceof Long) {
-            w.write("" + value + "l");
+            w.write(value + "l");
         } else if (value instanceof Character) {
             char c = (Character) value;
             w.write("(char)" + (int)c );
@@ -399,7 +399,7 @@ public class WriterUtils {
         }
 
         if ((t.getImplementsList() != null)
-                && (t.getImplementsList().size() > 0)) {
+                && (!t.getImplementsList().isEmpty())) {
             if (t.isInterface()) {
                 w.write(" extends ");
             } else {

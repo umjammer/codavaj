@@ -255,27 +255,18 @@ public class ReflectionUtils {
 
         String strippedClassname = classname.substring(classname.lastIndexOf("[") + 1);
 
-        switch (strippedClassname.charAt(0)) {
-        case 'L':
-            return strippedClassname.substring(1, strippedClassname.length() - 1); // cut ; off end
-        case 'Z':
-            return "boolean";
-        case 'B':
-            return "byte";
-        case 'C':
-            return "char";
-        case 'D':
-            return "double";
-        case 'F':
-            return "float";
-        case 'I':
-            return "int";
-        case 'J':
-            return "long";
-        case 'S':
-            return "short";
-        }
+        return switch (strippedClassname.charAt(0)) {
+            case 'L' -> strippedClassname.substring(1, strippedClassname.length() - 1); // cut ; off end
+            case 'Z' -> "boolean";
+            case 'B' -> "byte";
+            case 'C' -> "char";
+            case 'D' -> "double";
+            case 'F' -> "float";
+            case 'I' -> "int";
+            case 'J' -> "long";
+            case 'S' -> "short";
+            default -> classname;
+        };
 
-        return classname; // should never happen!
     }
 }

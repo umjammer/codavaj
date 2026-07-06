@@ -16,7 +16,8 @@
 
 package org.cyberneko.html.filters;
 
-import java.util.Hashtable;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.apache.xerces.xni.Augmentations;
 import org.apache.xerces.xni.NamespaceContext;
@@ -108,10 +109,10 @@ public class ElementRemover
     // information
 
     /** Accepted elements. */
-    protected Hashtable fAcceptedElements = new Hashtable();
+    protected final Map<Object, Object> fAcceptedElements = new HashMap<>();
 
     /** Removed elements. */
-    protected Hashtable fRemovedElements = new Hashtable();
+    protected final Map<Object, Object> fRemovedElements = new HashMap<>();
 
     // state
 
@@ -326,8 +327,8 @@ public class ElementRemover
                 int attributeCount = attributes.getLength();
                 LOOP: for (int i = 0; i < attributeCount; i++) {
                     String aname = attributes.getQName(i).toLowerCase();
-                    for (int j = 0; j < anames.length; j++) {
-                        if (anames[j].equals(aname)) {
+                    for (String s : anames) {
+                        if (s.equals(aname)) {
                             continue LOOP;
                         }
                     }

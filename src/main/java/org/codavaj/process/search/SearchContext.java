@@ -8,8 +8,8 @@ import org.codavaj.type.Package;
 
 public class SearchContext {
 
-    private Map<String, Type> types = new HashMap<>();
-    private Map<String, Package> packages = new HashMap<>();
+    private final Map<String, Type> types = new HashMap<>();
+    private final Map<String, Package> packages = new HashMap<>();
 
     public void setMap( Package javadocPackage, Package jarPackage ) {
         if ( packages.containsKey(jarPackage.getName())) {

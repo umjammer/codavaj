@@ -37,7 +37,7 @@ public class XercesBridge_2_2 extends XercesBridge
         try {
         	getVersion();
         } 
-        catch (final Throwable e) {
+        catch (Throwable e) {
             throw new InstantiationException(e.getMessage());
         }
 	}

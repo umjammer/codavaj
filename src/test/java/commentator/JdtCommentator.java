@@ -204,7 +204,7 @@ System.err.println("IG: " + "METHOD: " + n.getName());
                 String getSignatureString(MethodDeclaration n) {
                     StringBuilder sb = new StringBuilder(n.getName().getIdentifier());
                     sb.append("(");
-                    n.parameters().forEach(p -> sb.append(Type.getSignatureString(tf.getFullyQualifiedName(SingleVariableDeclaration.class.cast(p).getType().toString()))));
+                    n.parameters().forEach(p -> sb.append(Type.getSignatureString(tf.getFullyQualifiedName(((SingleVariableDeclaration) p).getType().toString()))));
                     sb.append(")");
                     if (n.getReturnType2() != null) { // constructor
                         sb.append(Type.getSignatureString(tf.getFullyQualifiedName(n.getReturnType2().toString())));

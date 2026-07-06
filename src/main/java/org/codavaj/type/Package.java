@@ -26,10 +26,10 @@ import java.util.Map;
  */
 public class Package {
     static final String defaultPackageName = "";
-    private String name;
+    private final String name;
     private Package parentPackage;
-    private Map<String, Type> types = new HashMap<>();
-    private Map<String, Package> packages = new HashMap<>();
+    private final Map<String, Type> types = new HashMap<>();
+    private final Map<String, Package> packages = new HashMap<>();
 
     Package(String packagename) {
         name = packagename;

@@ -39,13 +39,13 @@ public interface HTMLComponent
      * component does not want to report a default value for this
      * feature.
      */
-    public Boolean getFeatureDefault(String featureId);
+    Boolean getFeatureDefault(String featureId);
 
     /** 
      * Returns the default state for a property, or null if this
      * component does not want to report a default value for this
      * property. 
      */
-    public Object getPropertyDefault(String propertyId);
+    Object getPropertyDefault(String propertyId);
 
 } // interface HTMLComponent

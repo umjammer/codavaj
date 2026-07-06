@@ -36,103 +36,87 @@ class SecuritySupport12 extends SecuritySupport {
 
     ClassLoader getContextClassLoader() {
 	return (ClassLoader)
-		AccessController.doPrivileged(new PrivilegedAction() {
-	    public Object run() {
-		ClassLoader cl = null;
-		try {
-		    cl = Thread.currentThread().getContextClassLoader();
-		} catch (SecurityException ex) { }
-		return cl;
-	    }
-	});
+		AccessController.doPrivileged((PrivilegedAction) () -> {
+        ClassLoader cl = null;
+        try {
+            cl = Thread.currentThread().getContextClassLoader();
+        } catch (SecurityException ex) { }
+        return cl;
+        });
     }
 
     ClassLoader getSystemClassLoader() {
         return (ClassLoader)
-            AccessController.doPrivileged(new PrivilegedAction() {
-                public Object run() {
-                    ClassLoader cl = null;
-                    try {
-                        cl = ClassLoader.getSystemClassLoader();
-                    } catch (SecurityException ex) {}
-                    return cl;
-                }
+            AccessController.doPrivileged((PrivilegedAction) () -> {
+                ClassLoader cl = null;
+                try {
+                    cl = ClassLoader.getSystemClassLoader();
+                } catch (SecurityException ex) {}
+                return cl;
             });
     }
 
-    ClassLoader getParentClassLoader(final ClassLoader cl) {
+    ClassLoader getParentClassLoader(ClassLoader cl) {
         return (ClassLoader)
-            AccessController.doPrivileged(new PrivilegedAction() {
-                public Object run() {
-                    ClassLoader parent = null;
-                    try {
-                        parent = cl.getParent();
-                    } catch (SecurityException ex) {}
+            AccessController.doPrivileged((PrivilegedAction) () -> {
+                ClassLoader parent = null;
+                try {
+                    parent = cl.getParent();
+                } catch (SecurityException ex) {}
 
-                    // eliminate loops in case of the boot
-                    // ClassLoader returning itself as a parent
-                    return (parent == cl) ? null : parent;
-                }
+                // eliminate loops in case of the boot
+                // ClassLoader returning itself as a parent
+                return (parent == cl) ? null : parent;
             });
     }
 
-    String getSystemProperty(final String propName) {
+    String getSystemProperty(String propName) {
 	return (String)
-            AccessController.doPrivileged(new PrivilegedAction() {
-                public Object run() {
-                    return System.getProperty(propName);
-                }
-            });
+            AccessController.doPrivileged((PrivilegedAction) () -> System.getProperty(propName));
     }
 
-    FileInputStream getFileInputStream(final File file)
+    FileInputStream getFileInputStream(File file)
         throws FileNotFoundException
     {
 	try {
             return (FileInputStream)
-                AccessController.doPrivileged(new PrivilegedExceptionAction() {
-                    public Object run() throws FileNotFoundException {
-                        return new FileInputStream(file);
-                    }
-                });
+                AccessController.doPrivileged((PrivilegedExceptionAction) () -> new FileInputStream(file));
 	} catch (PrivilegedActionException e) {
 	    throw (FileNotFoundException)e.getException();
 	}
     }
 
-    InputStream getResourceAsStream(final ClassLoader cl,
-                                           final String name)
+    InputStream getResourceAsStream(ClassLoader cl,
+                                    String name)
     {
         return (InputStream)
+            AccessController.doPrivileged((PrivilegedAction) () -> {
+                InputStream ris;
+                if (cl == null) {
+                    ris = ClassLoader.getSystemResourceAsStream(name);
+                } else {
+                    ris = cl.getResourceAsStream(name);
+                }
+                return ris;
+            });
+    }
+
+    boolean getFileExists(File f) {
+    return (Boolean)
             AccessController.doPrivileged(new PrivilegedAction() {
                 public Object run() {
-                    InputStream ris;
-                    if (cl == null) {
-                        ris = ClassLoader.getSystemResourceAsStream(name);
-                    } else {
-                        ris = cl.getResourceAsStream(name);
-                    }
-                    return ris;
+                    return f.exists();
                 }
             });
     }
 
-    boolean getFileExists(final File f) {
-    return ((Boolean)
+    long getLastModified(File f) {
+    return (Long)
             AccessController.doPrivileged(new PrivilegedAction() {
                 public Object run() {
-                    return Boolean.valueOf(f.exists());
+                    return f.lastModified();
                 }
-            })).booleanValue();
-    }
-
-    long getLastModified(final File f) {
-    return ((Long)
-            AccessController.doPrivileged(new PrivilegedAction() {
-                public Object run() {
-                    return Long.valueOf(f.lastModified());
-                }
-            })).longValue();
+            });
     }
 
 }

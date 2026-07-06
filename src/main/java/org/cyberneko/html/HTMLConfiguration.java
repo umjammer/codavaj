@@ -18,6 +18,8 @@ package org.cyberneko.html;
 
 import java.io.IOException;
 import java.text.MessageFormat;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
@@ -123,7 +125,7 @@ public class HTMLConfiguration
     // private
 
     /** Document source class array. */
-    private static final Class[] DOCSOURCE = { XMLDocumentSource.class };
+    private static final Class<?>[] DOCSOURCE = { XMLDocumentSource.class };
 
     //
     // Data
@@ -162,7 +164,7 @@ public class HTMLConfiguration
     // components
 
     /** Components. */
-    protected final Vector fHTMLComponents = new Vector(2);
+    protected final List<HTMLComponent> fHTMLComponents = new ArrayList<>(2);
 
     // pipeline
 
@@ -351,7 +353,7 @@ public class HTMLConfiguration
         super.setFeature(featureId, state);
         int size = fHTMLComponents.size();
         for (int i = 0; i < size; i++) {
-            HTMLComponent component = (HTMLComponent)fHTMLComponents.elementAt(i);
+            HTMLComponent component = (HTMLComponent)fHTMLComponents.get(i);
             component.setFeature(featureId, state);
         }
     } // setFeature(String,boolean)
@@ -364,10 +366,9 @@ public class HTMLConfiguration
         if (propertyId.equals(FILTERS)) {
             XMLDocumentFilter[] filters = (XMLDocumentFilter[])getProperty(FILTERS);
             if (filters != null) {
-                for (int i = 0; i < filters.length; i++) {
-                    XMLDocumentFilter filter = filters[i];
+                for (XMLDocumentFilter filter : filters) {
                     if (filter instanceof HTMLComponent) {
-                        addComponent((HTMLComponent)filter);
+                        addComponent((HTMLComponent) filter);
                     }
                 }
             }
@@ -375,7 +376,7 @@ public class HTMLConfiguration
 
         int size = fHTMLComponents.size();
         for (int i = 0; i < size; i++) {
-            HTMLComponent component = (HTMLComponent)fHTMLComponents.elementAt(i);
+            HTMLComponent component = fHTMLComponents.get(i);
             component.setProperty(propertyId, value);
         }
     } // setProperty(String,Object)
@@ -502,11 +503,7 @@ public class HTMLConfiguration
             }
             return more;
         }
-        catch (XNIException e) {
-            cleanup();
-            throw e;
-        }
-        catch (IOException e) {
+        catch (XNIException | IOException e) {
             cleanup();
             throw e;
         }
@@ -529,7 +526,7 @@ public class HTMLConfiguration
     protected void addComponent(HTMLComponent component) {
 
         // add component to list
-        fHTMLComponents.addElement(component);
+        fHTMLComponents.add(component);
 
         // add recognized features and set default states
         String[] features = component.getRecognizedFeatures();
@@ -538,7 +535,7 @@ public class HTMLConfiguration
         for (int i = 0; i < featureCount; i++) {
             Boolean state = component.getFeatureDefault(features[i]);
             if (state != null) {
-                setFeature(features[i], state.booleanValue());
+                setFeature(features[i], state);
             }
         }
 
@@ -560,8 +557,7 @@ public class HTMLConfiguration
 
         // reset components
         int size = fHTMLComponents.size();
-        for (int i = 0; i < size; i++) {
-            HTMLComponent component = (HTMLComponent)fHTMLComponents.elementAt(i);
+        for (HTMLComponent component : fHTMLComponents) {
             component.reset(this);
         }
 
@@ -579,8 +575,7 @@ public class HTMLConfiguration
         }
         XMLDocumentFilter[] filters = (XMLDocumentFilter[])getProperty(FILTERS);
         if (filters != null) {
-            for (int i = 0; i < filters.length; i++) {
-                XMLDocumentFilter filter = filters[i];
+            for (XMLDocumentFilter filter : filters) {
                 XercesBridge.getInstance().XMLDocumentFilter_setDocumentSource(filter, lastSource);
                 lastSource.setDocumentHandler(filter);
                 lastSource = filter;
@@ -681,7 +676,7 @@ public class HTMLConfiguration
 
         /** Format simple message. */
         protected String formatSimpleMessage(String key, Object[] args) {
-            StringBuffer str = new StringBuffer();
+            StringBuilder str = new StringBuilder();
             str.append(ERROR_DOMAIN);
             str.append('#');
             str.append(key);
@@ -691,7 +686,7 @@ public class HTMLConfiguration
                     if (i > 0) {
                         str.append('\t');
                     }
-                    str.append(String.valueOf(args[i]));
+                    str.append(args[i]);
                 }
             }
             return str.toString();

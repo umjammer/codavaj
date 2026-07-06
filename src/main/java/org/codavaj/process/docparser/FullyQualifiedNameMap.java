@@ -6,12 +6,13 @@
 
 package org.codavaj.process.docparser;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.HashMap;
 import java.util.Optional;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import org.codavaj.type.Type;
+
 
 /**
  * FullyQualifiedNameMap.
@@ -21,7 +22,7 @@ import org.codavaj.type.Type;
  */
 public class FullyQualifiedNameMap extends HashMap<String, String> {
 
-    private static final Logger logger = Logger.getLogger(FullyQualifiedNameMap.class.getName());
+    private static final Logger logger = System.getLogger(FullyQualifiedNameMap.class.getName());
 
     /** { short name, fully qualified name } */
     public FullyQualifiedNameMap() {

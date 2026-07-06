@@ -147,8 +147,7 @@ Debug.println("RewriteCommentator: " + args[0]);
                     String name = null;
                     if (t instanceof JavaType.Primitive) {
                         name = ((JavaType.Primitive) t).getKeyword();
-                    } else if (t instanceof JavaType.FullyQualified) {
-                        JavaType.FullyQualified c = (JavaType.FullyQualified) t;
+                    } else if (t instanceof JavaType.FullyQualified c) {
                         name = c.getFullyQualifiedName();
                     } else {
                         System.err.println("?2: " + t);

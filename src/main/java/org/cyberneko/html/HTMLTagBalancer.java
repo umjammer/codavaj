@@ -268,7 +268,7 @@ public class HTMLTagBalancer
     private final HTMLAugmentations fInfosetAugs = new HTMLAugmentations();
 
     protected HTMLTagBalancingListener tagBalancingListener;
-    private LostText lostText_ = new LostText();
+    private final LostText lostText_ = new LostText();
 
     private boolean forcedStartElement_ = false;
     private boolean forcedEndElement_ = false;
@@ -279,7 +279,7 @@ public class HTMLTagBalancer
 	private QName[] fragmentContextStack_ = null;
 	private int fragmentContextStackSize_ = 0; // not 0 only when a fragment is parsed and fragmentContextStack_ is set
 
-    private List/*ElementEntry*/ endElementsBuffer_ = new ArrayList(); 
+    private final List<ElementEntry> endElementsBuffer_ = new ArrayList<>();
 
     //
     // HTMLComponent methods
@@ -322,7 +322,7 @@ public class HTMLTagBalancer
     } // getRecognizedProperties():String[]
 
     /** Resets the component. */
-    public void reset(final XMLComponentManager manager)
+    public void reset(XMLComponentManager manager)
         throws XMLConfigurationException {
 
         // get features
@@ -356,17 +356,16 @@ public class HTMLTagBalancer
     public void setFeature(String featureId, boolean state)
         throws XMLConfigurationException {
 
-        if (featureId.equals(AUGMENTATIONS)) {
-            fAugmentations = state;
-            return;
-        }
-        if (featureId.equals(REPORT_ERRORS)) {
-            fReportErrors = state;
-            return;
-        }
-        if (featureId.equals(IGNORE_OUTSIDE_CONTENT)) {
-            fIgnoreOutsideContent = state;
-            return;
+        switch (featureId) {
+            case AUGMENTATIONS -> {
+                fAugmentations = state;
+            }
+            case REPORT_ERRORS -> {
+                fReportErrors = state;
+            }
+            case IGNORE_OUTSIDE_CONTENT -> {
+                fIgnoreOutsideContent = state;
+            }
         }
 
     } // setFeature(String,boolean)
@@ -382,7 +381,6 @@ public class HTMLTagBalancer
 
         if (propertyId.equals(NAMES_ATTRS)) {
             fNamesAttrs = getNamesValue(String.valueOf(value));
-            return;
         }
 
     } // setProperty(String,Object)
@@ -418,11 +416,10 @@ public class HTMLTagBalancer
         fElementStack.top = 0;
         if (fragmentContextStack_ != null) {
         	fragmentContextStackSize_ = fragmentContextStack_.length;
-        	for (int i=0; i<fragmentContextStack_.length; ++i) {
-        		final QName name = fragmentContextStack_[i];
-            	final Element elt = HTMLElements.getElement(name.localpart);
-            	fElementStack.push(new Info(elt, name));
-        	}
+            for (QName name : fragmentContextStack_) {
+                Element elt = HTMLElements.getElement(name.localpart);
+                fElementStack.push(new Info(elt, name));
+            }
         	
         }
         else {
@@ -481,11 +478,11 @@ public class HTMLTagBalancer
             if (fDocumentHandler != null) {
             	fSeenRootElementEnd = false;
                 forceStartBody(); // will force <html> and <head></head>
-                final String body = modifyName("body", fNamesElems);
+                String body = modifyName("body", fNamesElems);
                 fQName.setValues(null, body, body, null);
                 callEndElement(fQName, synthesizedAugs());
 
-                final String ename = modifyName("html", fNamesElems);
+                String ename = modifyName("html", fNamesElems);
                 fQName.setValues(null, ename, ename, null);
                 callEndElement(fQName, synthesizedAugs());
             }
@@ -518,13 +515,12 @@ public class HTMLTagBalancer
      * at the end of document
      */
 	private void consumeBufferedEndElements() {
-		final List toConsume = new ArrayList(endElementsBuffer_);
+		List<ElementEntry> toConsume = endElementsBuffer_;
 		endElementsBuffer_.clear();
-		for (int i=0; i<toConsume.size(); ++i) {
-    		final ElementEntry entry = (ElementEntry) toConsume.get(i);
-    		forcedEndElement_ = true;
-        	endElement(entry.name_, entry.augs_);
-    	}
+        for (ElementEntry entry : toConsume) {
+            forcedEndElement_ = true;
+            endElement(entry.name_, entry.augs_);
+        }
 		endElementsBuffer_.clear();
 	}
 
@@ -557,11 +553,11 @@ public class HTMLTagBalancer
     } // processingInstruction(String,XMLString,Augmentations)
 
     /** Start element. */
-    public void startElement(final QName elem, XMLAttributes attrs, final Augmentations augs)
+    public void startElement(QName elem, XMLAttributes attrs, Augmentations augs)
         throws XNIException {
         fSeenAnything = true;
         
-        final boolean isForcedCreation = forcedStartElement_;
+        boolean isForcedCreation = forcedStartElement_;
         forcedStartElement_ = false;
 
         // check for end of document
@@ -571,8 +567,8 @@ public class HTMLTagBalancer
         }
 
         // get element information
-        final HTMLElements.Element element = getElement(elem);
-        final short elementCode = element.code;
+        HTMLElements.Element element = getElement(elem);
+        short elementCode = element.code;
 
         // the creation of some elements like TABLE or SELECT can't be forced. Any others? 
         if (isForcedCreation && (elementCode == HTMLElements.TABLE || elementCode == HTMLElements.SELECT)) {
@@ -600,7 +596,7 @@ public class HTMLTagBalancer
         else if (elementCode == HTMLElements.FRAMESET) {
     		// create <head></head> if none was present
     		if (!fSeenHeadElement) {
-    			final QName head = createQName("head");
+    			QName head = createQName("head");
     			forceStartElement(head, null, synthesizedAugs());
     			endElement(head, synthesizedAugs());
     		}
@@ -610,7 +606,7 @@ public class HTMLTagBalancer
         else if (elementCode == HTMLElements.BODY) {
     		// create <head></head> if none was present
     		if (!fSeenHeadElement) {
-    			final QName head = createQName("head");
+    			QName head = createQName("head");
     			forceStartElement(head, null, synthesizedAugs());
     			endElement(head, synthesizedAugs());
     		}
@@ -635,7 +631,7 @@ public class HTMLTagBalancer
 
         // check proper parent
         if (element.parent != null) {
-            final HTMLElements.Element preferedParent = element.parent[0];
+            HTMLElements.Element preferedParent = element.parent[0];
         	if (fDocumentFragment && (preferedParent.code == HTMLElements.HEAD || preferedParent.code == HTMLElements.BODY)) {
         		// nothing, don't force HEAD or BODY creation for a document fragment
         	}
@@ -646,8 +642,8 @@ public class HTMLTagBalancer
                     String ename = elem.rawname;
                     fErrorReporter.reportWarning("HTML2002", new Object[]{ename,pname});
                 }
-                final QName qname = new QName(null, pname, pname, null);
-                final boolean parentCreated = forceStartElement(qname, null, synthesizedAugs());
+                QName qname = new QName(null, pname, pname, null);
+                boolean parentCreated = forceStartElement(qname, null, synthesizedAugs());
                 if (!parentCreated) {
                 	if (!isForcedCreation) {
                 		notifyDiscardedStartElement(elem, attrs, augs);
@@ -659,13 +655,13 @@ public class HTMLTagBalancer
                 if (preferedParent.code != HTMLElements.HEAD || (!fSeenBodyElement && !fDocumentFragment)) {
                     int depth = getParentDepth(element.parent, element.bounds);
                     if (depth == -1) { // no parent found
-                        final String pname = modifyName(preferedParent.name, fNamesElems);
-                        final QName qname = new QName(null, pname, pname, null);
+                        String pname = modifyName(preferedParent.name, fNamesElems);
+                        QName qname = new QName(null, pname, pname, null);
                         if (fReportErrors) {
                             String ename = elem.rawname;
                             fErrorReporter.reportWarning("HTML2004", new Object[]{ename,pname});
                         }
-                        final boolean parentCreated = forceStartElement(qname, null, synthesizedAugs());
+                        boolean parentCreated = forceStartElement(qname, null, synthesizedAugs());
                         if (!parentCreated) {
                         	if (!isForcedCreation) {
                         		notifyDiscardedStartElement(elem, attrs, augs);
@@ -699,7 +695,7 @@ public class HTMLTagBalancer
         if ((fElementStack.top > 1 
         		&& (fElementStack.peek().element.code == HTMLElements.SCRIPT))
         		|| fElementStack.top > 2 && fElementStack.data[fElementStack.top-2].element.code == HTMLElements.HEAD) {
-            final Info info = fElementStack.pop();
+            Info info = fElementStack.pop();
             if (fDocumentHandler != null) {
                 callEndElement(info.qname, synthesizedAugs());
             }
@@ -771,7 +767,7 @@ public class HTMLTagBalancer
      * the element has been forced.
      * @return <code>true</code> if creation could be done (TABLE's creation for instance can't be forced)
      */
-    private boolean forceStartElement(final QName elem, XMLAttributes attrs, final Augmentations augs)
+    private boolean forceStartElement(QName elem, XMLAttributes attrs, Augmentations augs)
     throws XNIException {
     	
     	forcedStartElement_ = true;
@@ -786,11 +782,11 @@ public class HTMLTagBalancer
 	}
 
 	/** Empty element. */
-    public void emptyElement(final QName element, XMLAttributes attrs, Augmentations augs)
+    public void emptyElement(QName element, XMLAttributes attrs, Augmentations augs)
         throws XNIException {
     	startElement(element, attrs, augs);
         // browser ignore the closing indication for non empty tags like <form .../> but not for unknown element
-        final HTMLElements.Element elem = getElement(element);
+        HTMLElements.Element elem = getElement(element);
         if (elem.isEmpty()
         		|| fAllowSelfclosingTags
         		|| elem.code == HTMLElements.UNKNOWN
@@ -844,7 +840,7 @@ public class HTMLTagBalancer
      * Generates a missing <body> (which creates missing <head> when needed)
      */
 	private void forceStartBody() {
-		final QName body = createQName("body");
+		QName body = createQName("body");
 		if (fReportErrors) {
 		    fErrorReporter.reportWarning("HTML2006", new Object[]{body.localpart});
 		}
@@ -917,7 +913,7 @@ public class HTMLTagBalancer
     } // endCDATA(Augmentations)
 
     /** Characters. */
-    public void characters(final XMLString text, final Augmentations augs) throws XNIException {
+    public void characters(XMLString text, Augmentations augs) throws XNIException {
         // check for end of document
         if (fSeenRootElementEnd || fSeenBodyElementEnd) {
             return;
@@ -984,8 +980,8 @@ public class HTMLTagBalancer
     } // ignorableWhitespace(XMLString,Augmentations)
     
     /** End element. */
-    public void endElement(final QName element, final Augmentations augs) throws XNIException {
-    	final boolean forcedEndElement = forcedEndElement_;
+    public void endElement(QName element, Augmentations augs) throws XNIException {
+    	boolean forcedEndElement = forcedEndElement_;
         // is there anything to do?
         if (fSeenRootElementEnd) {
         	notifyDiscardedEndElement(element, augs);
@@ -1045,11 +1041,11 @@ public class HTMLTagBalancer
 
         // find unbalanced inline elements
         if (depth > 1 && elem.isInline()) {
-            final int size = fElementStack.top;
+            int size = fElementStack.top;
             fInlineStack.top = 0;
             for (int i = 0; i < depth - 1; i++) {
-                final Info info = fElementStack.data[size - i - 1];
-                final HTMLElements.Element pelem = info.element;
+                Info info = fElementStack.data[size - i - 1];
+                HTMLElements.Element pelem = info.element;
                 if (pelem.isInline() || pelem.code == HTMLElements.FONT) { // TODO: investigate if only FONT
                     // NOTE: I don't have to make a copy of the info because
                     //       it will just be popped off of the element stack
@@ -1077,7 +1073,7 @@ public class HTMLTagBalancer
         if (depth > 1) {
             int size = fInlineStack.top;
             for (int i = 0; i < size; i++) {
-                final Info info = fInlineStack.pop();
+                Info info = fInlineStack.pop();
                 XMLAttributes attributes = info.attributes;
                 if (fReportErrors) {
                     String iname = info.qname.rawname;
@@ -1146,7 +1142,7 @@ public class HTMLTagBalancer
     //
 
     /** Returns an HTML element. */
-    protected HTMLElements.Element getElement(final QName elementName) {
+    protected HTMLElements.Element getElement(QName elementName) {
     	String name = elementName.rawname;
         if (fNamespaces && NamespaceBinder.XHTML_1_0_URI.equals(elementName.uri)) {
             int index = name.indexOf(':');
@@ -1177,9 +1173,9 @@ public class HTMLTagBalancer
      * @param element The element.
      */
     protected final int getElementDepth(HTMLElements.Element element) {
-        final boolean container = element.isContainer();
-        final short elementCode = element.code;
-        final boolean tableBodyOrHtml = (elementCode == HTMLElements.TABLE)
+        boolean container = element.isContainer();
+        short elementCode = element.code;
+        boolean tableBodyOrHtml = (elementCode == HTMLElements.TABLE)
 			|| (elementCode == HTMLElements.BODY) || (elementCode == HTMLElements.HTML);
         int depth = -1;
         for (int i = fElementStack.top - 1; i >=fragmentContextStackSize_; i--) {
@@ -1215,8 +1211,8 @@ public class HTMLTagBalancer
                 if (info.element.code == bounds) {
                     break;
                 }
-                for (int j = 0; j < parents.length; j++) {
-                    if (info.element.code == parents[j].code) {
+                for (Element parent : parents) {
+                    if (info.element.code == parent.code) {
                         return fElementStack.top - i;
                     }
                 }
@@ -1247,12 +1243,12 @@ public class HTMLTagBalancer
     //
 
     /** Modifies the given name based on the specified mode. */
-    protected static final String modifyName(String name, short mode) {
-        switch (mode) {
-            case NAMES_UPPERCASE: return name.toUpperCase(Locale.ENGLISH);
-            case NAMES_LOWERCASE: return name.toLowerCase(Locale.ENGLISH);
-        }
-        return name;
+    protected static String modifyName(String name, short mode) {
+        return switch (mode) {
+            case NAMES_UPPERCASE -> name.toUpperCase(Locale.ENGLISH);
+            case NAMES_LOWERCASE -> name.toLowerCase(Locale.ENGLISH);
+            default -> name;
+        };
     } // modifyName(String,short):String
 
     /**
@@ -1262,7 +1258,7 @@ public class HTMLTagBalancer
      * @see #NAMES_LOWERCASE
      * @see #NAMES_UPPERCASE
      */
-    protected static final short getNamesValue(String value) {
+    protected static short getNamesValue(String value) {
         if (value.equals("lower")) {
             return NAMES_LOWERCASE;
         }
@@ -1298,10 +1294,10 @@ public class HTMLTagBalancer
         //
 
         /** The element. */
-        public HTMLElements.Element element;
+        public final HTMLElements.Element element;
 
         /** The element qualified name. */
-        public QName qname;
+        public final QName qname;
 
         /** The element attributes. */
         public XMLAttributes attributes;
@@ -1404,7 +1400,7 @@ public class HTMLTagBalancer
          * Simple representation to make debugging easier
          */
         public String toString() {
-        	final StringBuffer sb = new StringBuffer("InfoStack(");
+        	StringBuilder sb = new StringBuilder("InfoStack(");
         	for (int i=top-1; i>=0; --i) {
         		sb.append(data[i]);
         		if (i != 0)
@@ -1417,15 +1413,15 @@ public class HTMLTagBalancer
 
     } // class InfoStack
 
-	void setTagBalancingListener(final HTMLTagBalancingListener tagBalancingListener) {
+	void setTagBalancingListener(HTMLTagBalancingListener tagBalancingListener) {
 		this.tagBalancingListener = tagBalancingListener;
 	}
 
 	/**
 	 * Notifies the tagBalancingListener (if any) of an ignored start element
 	 */
-    private void notifyDiscardedStartElement(final QName elem, final XMLAttributes attrs,
-    		final Augmentations augs) {
+    private void notifyDiscardedStartElement(QName elem, XMLAttributes attrs,
+                                             Augmentations augs) {
     	if (tagBalancingListener != null)
     		tagBalancingListener.ignoredStartElement(elem, attrs, augs);
 	}
@@ -1433,7 +1429,7 @@ public class HTMLTagBalancer
 	/**
 	 * Notifies the tagBalancingListener (if any) of an ignored end element
 	 */
-    private void notifyDiscardedEndElement(final QName element, final Augmentations augs) {
+    private void notifyDiscardedEndElement(QName element, Augmentations augs) {
     	if (tagBalancingListener != null)
     		tagBalancingListener.ignoredEndElement(element, augs);
 	}
@@ -1444,7 +1440,7 @@ public class HTMLTagBalancer
     static class ElementEntry {
     	private final QName name_;
     	private final Augmentations augs_;
-    	ElementEntry(final QName element, final Augmentations augs) {
+    	ElementEntry(QName element, Augmentations augs) {
     		name_ = new QName(element);
     		augs_ = (augs == null) ? null : new HTMLAugmentations(augs);
     	}

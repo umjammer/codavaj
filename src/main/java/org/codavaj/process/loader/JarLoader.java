@@ -17,20 +17,21 @@
 package org.codavaj.process.loader;
 
 import java.io.File;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.jar.JarFile;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import org.codavaj.ProcessException;
 import org.codavaj.process.Progressive;
 import org.codavaj.type.TypeFactory;
+
 
 /**
  * Load the complete contents of a Jar file into a TypeFactory.
  */
 public class JarLoader implements Progressive<Void> {
 
-    private static final Logger logger = Logger.getLogger(JarLoader.class.getName());
+    private static final Logger logger = System.getLogger(JarLoader.class.getName());
 
     private String jarFileName;
     private TypeFactory typeFactory;

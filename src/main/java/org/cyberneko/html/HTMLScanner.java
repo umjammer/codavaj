@@ -472,7 +472,7 @@ public class HTMLScanner
     protected CurrentEntity fCurrentEntity;
     
     /** The current entity stack. */
-    protected final Stack fCurrentEntityStack = new Stack();
+    protected final Stack<HTMLScanner.CurrentEntity> fCurrentEntityStack = new Stack<>();
 
     /** The current scanner. */
     protected Scanner fScanner;
@@ -501,14 +501,14 @@ public class HTMLScanner
     // scanners
 
     /** Content scanner. */
-    protected Scanner fContentScanner = new ContentScanner();
+    protected final Scanner fContentScanner = new ContentScanner();
 
     /** 
      * Special scanner used for elements whose content needs to be scanned 
      * as plain text, ignoring markup such as elements and entity references.
      * For example: &lt;SCRIPT&gt; and &lt;COMMENT&gt;.
      */
-    protected SpecialScanner fSpecialScanner = new SpecialScanner();
+    protected final SpecialScanner fSpecialScanner = new SpecialScanner();
 
     // temp vars
 
@@ -533,7 +533,7 @@ public class HTMLScanner
     /** Resource identifier. */
     private final XMLResourceIdentifierImpl fResourceId = new XMLResourceIdentifierImpl();
 
-	private final char REPLACEMENT_CHARACTER = '\uFFFD'; // the ï¿½ character
+	private static final char REPLACEMENT_CHARACTER = '\uFFFD'; // the ï¿½ character
 
     //
     // Public methods
@@ -554,7 +554,7 @@ public class HTMLScanner
      * @see #evaluateInputSource(XMLInputSource)
      */
     public void pushInputSource(XMLInputSource inputSource) {
-    	final Reader reader = getReader(inputSource);
+    	Reader reader = getReader(inputSource);
 
     	fCurrentEntityStack.push(fCurrentEntity);
         String encoding = inputSource.getEncoding();
@@ -567,13 +567,13 @@ public class HTMLScanner
                                            literalSystemId, expandedSystemId);
     } // pushInputSource(XMLInputSource)
 
-    private Reader getReader(final XMLInputSource inputSource) {
+    private Reader getReader(XMLInputSource inputSource) {
         Reader reader = inputSource.getCharacterStream();
         if (reader == null) {
         	try {
 				return new InputStreamReader(inputSource.getByteStream(), fJavaEncoding);
 			}
-        	catch (final UnsupportedEncodingException e) {
+        	catch (UnsupportedEncodingException e) {
 				// should not happen as this encoding is already used to parse the "main" source
 			}
         }
@@ -588,10 +588,10 @@ public class HTMLScanner
      * @see #pushInputSource(XMLInputSource)
      */
     public void evaluateInputSource(XMLInputSource inputSource) {
-        final Scanner previousScanner = fScanner;
-        final short previousScannerState = fScannerState;
-        final CurrentEntity previousEntity = fCurrentEntity;
-        final Reader reader = getReader(inputSource);
+        Scanner previousScanner = fScanner;
+        short previousScannerState = fScannerState;
+        CurrentEntity previousEntity = fCurrentEntity;
+        Reader reader = getReader(inputSource);
 
         String encoding = inputSource.getEncoding();
         String publicId = inputSource.getPublicId();
@@ -608,7 +608,7 @@ public class HTMLScanner
                 fScanner.scan(false);
             } while (fScannerState != STATE_END_DOCUMENT);
         }
-        catch (final IOException e) {
+        catch (IOException e) {
             // ignore
         }
         setScanner(previousScanner);
@@ -635,7 +635,7 @@ public class HTMLScanner
             }
             // close remaining streams
             for (int i = closeall ? 0 : 1; i < size; i++) {
-                fCurrentEntity = (CurrentEntity) fCurrentEntityStack.pop();
+                fCurrentEntity = fCurrentEntityStack.pop();
                 fCurrentEntity.closeQuietly();
             }
         }
@@ -685,7 +685,7 @@ public class HTMLScanner
     
     /** Returns the XML version. */
     public String getXMLVersion() {
-		return fCurrentEntity != null ? fCurrentEntity.version : null; 
+		return fCurrentEntity != null ? CurrentEntity.version : null;
     } // getXMLVersion():String
     
     /** Returns the character offset. */
@@ -768,46 +768,22 @@ public class HTMLScanner
     } // reset(XMLComponentManager)
 
     /** Sets a feature. */
-    public void setFeature(final String featureId, final boolean state) {
+    public void setFeature(String featureId, boolean state) {
 
-        if (featureId.equals(AUGMENTATIONS)) { 
-            fAugmentations = state; 
-        }
-        else if (featureId.equals(IGNORE_SPECIFIED_CHARSET)) { 
-            fIgnoreSpecifiedCharset = state; 
-        }
-        else if (featureId.equals(NOTIFY_CHAR_REFS)) { 
-            fNotifyCharRefs = state; 
-        }
-        else if (featureId.equals(NOTIFY_XML_BUILTIN_REFS)) { 
-            fNotifyXmlBuiltinRefs = state; 
-        }
-        else if (featureId.equals(NOTIFY_HTML_BUILTIN_REFS)) { 
-            fNotifyHtmlBuiltinRefs = state; 
-        }
-        else if (featureId.equals(FIX_MSWINDOWS_REFS)) { 
-            fFixWindowsCharRefs = state; 
-        }
-        else if (featureId.equals(SCRIPT_STRIP_CDATA_DELIMS)) { 
-            fScriptStripCDATADelims = state; 
-        }
-        else if (featureId.equals(SCRIPT_STRIP_COMMENT_DELIMS)) { 
-            fScriptStripCommentDelims = state; 
-        }
-        else if (featureId.equals(STYLE_STRIP_CDATA_DELIMS)) { 
-            fStyleStripCDATADelims = state; 
-        }
-        else if (featureId.equals(STYLE_STRIP_COMMENT_DELIMS)) { 
-            fStyleStripCommentDelims = state; 
-        }
-        else if (featureId.equals(PARSE_NOSCRIPT_CONTENT)) { 
-            fParseNoScriptContent = state; 
-        }
-        else if (featureId.equals(ALLOW_SELFCLOSING_IFRAME)) { 
-            fAllowSelfclosingIframe = state; 
-        }
-        else if (featureId.equals(ALLOW_SELFCLOSING_TAGS)) { 
-            fAllowSelfclosingTags = state; 
+        switch (featureId) {
+            case AUGMENTATIONS -> fAugmentations = state;
+            case IGNORE_SPECIFIED_CHARSET -> fIgnoreSpecifiedCharset = state;
+            case NOTIFY_CHAR_REFS -> fNotifyCharRefs = state;
+            case NOTIFY_XML_BUILTIN_REFS -> fNotifyXmlBuiltinRefs = state;
+            case NOTIFY_HTML_BUILTIN_REFS -> fNotifyHtmlBuiltinRefs = state;
+            case FIX_MSWINDOWS_REFS -> fFixWindowsCharRefs = state;
+            case SCRIPT_STRIP_CDATA_DELIMS -> fScriptStripCDATADelims = state;
+            case SCRIPT_STRIP_COMMENT_DELIMS -> fScriptStripCommentDelims = state;
+            case STYLE_STRIP_CDATA_DELIMS -> fStyleStripCDATADelims = state;
+            case STYLE_STRIP_COMMENT_DELIMS -> fStyleStripCommentDelims = state;
+            case PARSE_NOSCRIPT_CONTENT -> fParseNoScriptContent = state;
+            case ALLOW_SELFCLOSING_IFRAME -> fAllowSelfclosingIframe = state;
+            case ALLOW_SELFCLOSING_TAGS -> fAllowSelfclosingTags = state;
         }
 
     } // setFeature(String,boolean)
@@ -815,20 +791,17 @@ public class HTMLScanner
     /** Sets a property. */
     public void setProperty(String propertyId, Object value)
         throws XMLConfigurationException {
-    
-        if (propertyId.equals(NAMES_ELEMS)) {
-            fNamesElems = getNamesValue(String.valueOf(value));
-            return;
-        }
 
-        if (propertyId.equals(NAMES_ATTRS)) {
-            fNamesAttrs = getNamesValue(String.valueOf(value));
-            return;
-        }
-
-        if (propertyId.equals(DEFAULT_ENCODING)) {
-            fDefaultIANAEncoding = String.valueOf(value);
-            return;
+        switch (propertyId) {
+            case NAMES_ELEMS -> {
+                fNamesElems = getNamesValue(String.valueOf(value));
+            }
+            case NAMES_ATTRS -> {
+                fNamesAttrs = getNamesValue(String.valueOf(value));
+            }
+            case DEFAULT_ENCODING -> {
+                fDefaultIANAEncoding = String.valueOf(value);
+            }
         }
 
     } // setProperty(String,Object)
@@ -967,7 +940,7 @@ public class HTMLScanner
     public static String expandSystemId(String systemId, String baseSystemId) {
 
         // check for bad parameters id
-        if (systemId == null || systemId.length() == 0) {
+        if (systemId == null || systemId.isEmpty()) {
             return systemId;
         }
         // if id already expanded, return
@@ -984,10 +957,10 @@ public class HTMLScanner
         String id = fixURI(systemId);
 
         // normalize base
-        URI base = null;
+        URI base;
         URI uri = null;
         try {
-            if (baseSystemId == null || baseSystemId.length() == 0 ||
+            if (baseSystemId == null || baseSystemId.isEmpty() ||
                 baseSystemId.equals(systemId)) {
                 String dir;
                 try {
@@ -1058,7 +1031,7 @@ public class HTMLScanner
             char ch1 = str.charAt(1);
             // change "C:blah" to "/C:blah"
             if (ch1 == ':') {
-                final char ch0 = String.valueOf(str.charAt(0)).toUpperCase(Locale.ENGLISH).charAt(0);
+                char ch0 = String.valueOf(str.charAt(0)).toUpperCase(Locale.ENGLISH).charAt(0);
                 if (ch0 >= 'A' && ch0 <= 'Z') {
                     str = "/" + str;
                 }
@@ -1075,12 +1048,12 @@ public class HTMLScanner
     } // fixURI(String):String
 
     /** Modifies the given name based on the specified mode. */
-    protected static final String modifyName(String name, short mode) {
-        switch (mode) {
-            case NAMES_UPPERCASE: return name.toUpperCase(Locale.ENGLISH);
-            case NAMES_LOWERCASE: return name.toLowerCase(Locale.ENGLISH);
-        }
-        return name;
+    protected static String modifyName(String name, short mode) {
+        return switch (mode) {
+            case NAMES_UPPERCASE -> name.toUpperCase(Locale.ENGLISH);
+            case NAMES_LOWERCASE -> name.toLowerCase(Locale.ENGLISH);
+            default -> name;
+        };
     } // modifyName(String,short):String
 
     /**
@@ -1090,7 +1063,7 @@ public class HTMLScanner
      * @see #NAMES_LOWERCASE
      * @see #NAMES_UPPERCASE
      */
-    protected static final short getNamesValue(String value) {
+    protected static short getNamesValue(String value) {
         if (value.equals("lower")) {
             return NAMES_LOWERCASE;
         }
@@ -1108,33 +1081,33 @@ public class HTMLScanner
      */
     protected int fixWindowsCharacter(int origChar) {
         /* PATCH: Asgeir Asgeirsson */
-        switch(origChar) {
-            case 130: return 8218;
-            case 131: return 402;
-            case 132: return 8222;
-            case 133: return 8230;
-            case 134: return 8224;
-            case 135: return 8225;
-            case 136: return 710;
-            case 137: return 8240;
-            case 138: return 352;
-            case 139: return 8249;
-            case 140: return 338;
-            case 145: return 8216;
-            case 146: return 8217;
-            case 147: return 8220;
-            case 148: return 8221;
-            case 149: return 8226;
-            case 150: return 8211;
-            case 151: return 8212;
-            case 152: return 732;
-            case 153: return 8482;
-            case 154: return 353;
-            case 155: return 8250;
-            case 156: return 339;
-            case 159: return 376;
-        }
-        return origChar;
+        return switch (origChar) {
+            case 130 -> 8218;
+            case 131 -> 402;
+            case 132 -> 8222;
+            case 133 -> 8230;
+            case 134 -> 8224;
+            case 135 -> 8225;
+            case 136 -> 710;
+            case 137 -> 8240;
+            case 138 -> 352;
+            case 139 -> 8249;
+            case 140 -> 338;
+            case 145 -> 8216;
+            case 146 -> 8217;
+            case 147 -> 8220;
+            case 148 -> 8221;
+            case 149 -> 8226;
+            case 150 -> 8211;
+            case 151 -> 8212;
+            case 152 -> 732;
+            case 153 -> 8482;
+            case 154 -> 353;
+            case 155 -> 8250;
+            case 156 -> 339;
+            case 159 -> 376;
+            default -> origChar;
+        };
     } // fixWindowsCharacter(int):int
 
     //
@@ -1273,7 +1246,7 @@ public class HTMLScanner
     } // scanLiteral():String
 
     /** Scans a name. */
-    protected String scanName(final boolean strict) throws IOException {
+    protected String scanName(boolean strict) throws IOException {
         if (DEBUG_BUFFER) { 
             fCurrentEntity.debugBufferIfNeeded("(scanName: ");
         }
@@ -1317,7 +1290,7 @@ public class HTMLScanner
     } // scanName():String
 
     /** Scans an entity reference. */
-    protected int scanEntityRef(final XMLStringBuffer str, final boolean content) 
+    protected int scanEntityRef(XMLStringBuffer str, boolean content)
         throws IOException {
         str.clear();
         str.append('&');
@@ -1354,7 +1327,7 @@ public class HTMLScanner
             return -1;
         }
 
-        final String name;
+        String name;
         if (endsWithSemicolon)
         	name = str.toString().substring(1, str.length -1);
         else
@@ -1386,7 +1359,7 @@ public class HTMLScanner
                     try {
                     	appendChar(str, value);
                     }
-                    catch (final IllegalArgumentException e) { // when value is not valid as UTF-16 
+                    catch (IllegalArgumentException e) { // when value is not valid as UTF-16
         		        if (fReportErrors) {
         		            fErrorReporter.reportError("HTML1005", new Object[]{name});
         		        }
@@ -1416,7 +1389,7 @@ public class HTMLScanner
         // in attributes, some incomplete entities should be recognized, not all
         // TODO: investigate to find which ones (there are differences between browsers)
         // in a first time, consider only those that behave the same in FF and IE 
-        final boolean invalidEntityInAttribute = !content && !endsWithSemicolon && c > 256;
+        boolean invalidEntityInAttribute = !content && !endsWithSemicolon && c > 256;
         if (c == -1 || invalidEntityInAttribute) {
             if (fReportErrors) {
                 fErrorReporter.reportWarning("HTML1006", new Object[]{name});
@@ -1485,7 +1458,7 @@ public class HTMLScanner
         OUTER: while (true) {
             if (fCurrentEntity.offset == fCurrentEntity.length) {
                 if (fCurrentEntity.load(0) == -1) {
-                    break OUTER;
+                    break;
                 }
             }
             while (fCurrentEntity.hasNext()) {
@@ -1550,7 +1523,6 @@ public class HTMLScanner
             if (c == '\r' || c == '\n') {
             	fCurrentEntity.rewind();
                 skipNewlines();
-                continue;
             }
         }
         if (DEBUG_BUFFER) { 
@@ -1678,7 +1650,7 @@ public class HTMLScanner
      * @param str The XMLStringBuffer to append to.
      * @param value The character value.
      */
-    private void appendChar( XMLStringBuffer str, int value )
+    private static void appendChar(XMLStringBuffer str, int value)
     {
         if ( value > Character.MAX_VALUE )
         {
@@ -1699,7 +1671,7 @@ public class HTMLScanner
      * @param str The StringBuffer to append to.
      * @param value The character value.
      */
-    private void appendChar( StringBuffer str, int value )
+    private static void appendChar(StringBuffer str, int value)
     {
         if ( value > Character.MAX_VALUE )
         {
@@ -1739,7 +1711,7 @@ public class HTMLScanner
          *
          * @throws IOException Thrown if I/O error occurs.
          */
-        public boolean scan(boolean complete) throws IOException;
+        boolean scan(boolean complete) throws IOException;
 
     } // interface Scanner
 
@@ -1777,7 +1749,7 @@ public class HTMLScanner
         public final String expandedSystemId;
 
 		/** XML version. */
-		public final String version = "1.0";
+		public static final String version = "1.0";
 
         /** Line number. */
         private int lineNumber_ = 1;
@@ -1892,7 +1864,7 @@ public class HTMLScanner
                     return -1;
                 }
             }
-            final char c = buffer[offset++];
+            char c = buffer[offset++];
 	        characterOffset_++;
 	        columnNumber_++;
 
@@ -1903,11 +1875,11 @@ public class HTMLScanner
         } // read():int
 
         /** Prints the contents of the character buffer to standard out. */
-        private void debugBufferIfNeeded(final String prefix) {
+        private void debugBufferIfNeeded(String prefix) {
         	debugBufferIfNeeded(prefix, "");
         }
         /** Prints the contents of the character buffer to standard out. */
-        private void debugBufferIfNeeded(final String prefix, final String suffix) {
+        private void debugBufferIfNeeded(String prefix, String suffix) {
             if (DEBUG_BUFFER) {
                 System.out.print(prefix);
                 System.out.print('[');
@@ -1954,7 +1926,7 @@ public class HTMLScanner
             }
         } // printBuffer()
 
-		private void setStream(final InputStreamReader inputStreamReader) {
+		private void setStream(InputStreamReader inputStreamReader) {
             stream_ = inputStreamReader;
             offset = length = characterOffset_ = 0;
             lineNumber_ = columnNumber_ = 1;
@@ -1989,8 +1961,8 @@ public class HTMLScanner
 			return lineNumber_;
 		}
 
-		private void resetBuffer(final XMLStringBuffer buffer, final int lineNumber,
-				final int columnNumber, final int characterOffset) {
+		private void resetBuffer(XMLStringBuffer buffer, int lineNumber,
+                                 int columnNumber, int characterOffset) {
         	lineNumber_ = lineNumber;
         	columnNumber_ = columnNumber;
         	this.characterOffset_ = characterOffset;
@@ -2107,8 +2079,8 @@ public class HTMLScanner
                             	fCurrentEntity.rewind();
                                 fElementCount++;
                                 fSingleBoolean[0] = false;
-                                final String ename = scanStartElement(fSingleBoolean);
-                                final String enameLC = ename == null ? null : ename.toLowerCase();
+                                String ename = scanStartElement(fSingleBoolean);
+                                String enameLC = ename == null ? null : ename.toLowerCase();
                                 fBeginLineNumber = fCurrentEntity.getLineNumber();
                                 fBeginColumnNumber = fCurrentEntity.getColumnNumber();
                                 fBeginCharacterOffset = fCurrentEntity.getCharacterOffset();
@@ -2179,7 +2151,7 @@ public class HTMLScanner
                         setScannerState(STATE_END_DOCUMENT);
                     }
                     else {
-                        fCurrentEntity = (CurrentEntity)fCurrentEntityStack.pop();
+                        fCurrentEntity = fCurrentEntityStack.pop();
                     }
                     next = true;
                 }
@@ -2190,13 +2162,13 @@ public class HTMLScanner
         /**
          * Scans the content of <noscript>: it doesn't get parsed but is considered as plain text
          * when feature {@link HTMLScanner#PARSE_NOSCRIPT_CONTENT} is set to false.
-         * @param the tag for which content is scanned (one of "noscript", "noframes", "iframe")
+         * @param tagName the tag for which content is scanned (one of "noscript", "noframes", "iframe")
          * @throws IOException
          */
-        private void scanUntilEndTag(final String tagName) throws IOException {
-        	final XMLStringBuffer buffer = new XMLStringBuffer();
-        	final String end = "/" + tagName;
-        	final int lengthToScan = tagName.length() + 2;
+        private void scanUntilEndTag(String tagName) throws IOException {
+        	XMLStringBuffer buffer = new XMLStringBuffer();
+        	String end = "/" + tagName;
+        	int lengthToScan = tagName.length() + 2;
         	
             while (true) {
                 int c = fCurrentEntity.read();
@@ -2204,7 +2176,7 @@ public class HTMLScanner
                     break;
                 }
                 if (c == '<') {
-                	final String next = nextContent(lengthToScan) + " ";
+                	String next = nextContent(lengthToScan) + " ";
                 	if (next.length() >= lengthToScan && end.equalsIgnoreCase(next.substring(0, end.length()))
             			&& ('>' == next.charAt(lengthToScan - 1) || Character.isWhitespace(next.charAt(lengthToScan - 1)))) {
                 		fCurrentEntity.rewind();
@@ -2232,7 +2204,7 @@ public class HTMLScanner
         
         private void scanScriptContent() throws IOException {
 
-        	final XMLStringBuffer buffer = new XMLStringBuffer();
+        	XMLStringBuffer buffer = new XMLStringBuffer();
             boolean waitForEndComment = false;
             while (true) {
                 int c = fCurrentEntity.read();
@@ -2244,7 +2216,7 @@ public class HTMLScanner
             		waitForEndComment = endCommentAvailable();
             	}
                 else if (!waitForEndComment && c == '<') {
-                	final String next = nextContent(8) + " ";
+                	String next = nextContent(8) + " ";
                 	if (next.length() >= 8 && "/script".equalsIgnoreCase(next.substring(0, 7))
                 			&& ('>' == next.charAt(7) || Character.isWhitespace(next.charAt(7)))) {
                 		fCurrentEntity.rewind();
@@ -2293,12 +2265,12 @@ public class HTMLScanner
          * @return the read string (length may be smaller if EOF is encountered)
          */
         protected String nextContent(int len) throws IOException {
-            final int originalOffset = fCurrentEntity.offset;
-            final int originalColumnNumber = fCurrentEntity.getColumnNumber();
-            final int originalCharacterOffset = fCurrentEntity.getCharacterOffset();
+            int originalOffset = fCurrentEntity.offset;
+            int originalColumnNumber = fCurrentEntity.getColumnNumber();
+            int originalCharacterOffset = fCurrentEntity.getCharacterOffset();
             
             char[] buff = new char[len];
-            int nbRead = 0;
+            int nbRead;
             for (nbRead=0; nbRead<len; ++nbRead) {
     			// read() should not clear the buffer
     	        if (fCurrentEntity.offset == fCurrentEntity.length) {
@@ -2353,7 +2325,7 @@ public class HTMLScanner
                 if (fCurrentEntity.offset > offset && 
                     fDocumentHandler != null && fElementCount >= fElementDepth) {
                     if (DEBUG_CALLBACKS) {
-                    	final XMLString xmlString = new XMLString(fCurrentEntity.buffer, offset, fCurrentEntity.offset - offset);
+                    	XMLString xmlString = new XMLString(fCurrentEntity.buffer, offset, fCurrentEntity.offset - offset);
                         System.out.println("characters(" + xmlString + ")");
                     }
                     fEndLineNumber = fCurrentEntity.getLineNumber();
@@ -2492,7 +2464,7 @@ public class HTMLScanner
         /** Scans markup content. */
         protected boolean scanMarkupContent(XMLStringBuffer buffer, 
                                             char cend) throws IOException {
-            int c = -1;
+            int c;
             OUTER: while (true) {
                 c = fCurrentEntity.read();
                 if (c == cend) {
@@ -2509,7 +2481,7 @@ public class HTMLScanner
                         if (fReportErrors) {
                             fErrorReporter.reportError("HTML1007", null);
                         }
-                        break OUTER;
+                        break;
                     }
                     if (count < 2) {
                         buffer.append(cend);
@@ -2593,7 +2565,6 @@ public class HTMLScanner
                         }
                         fStringBuffer.append(c0);
                         fCurrentEntity.rewind();
-                        continue;
                     }
                     else if (c == '\r' || c == '\n') {
                         fStringBuffer.append('\n');
@@ -2605,7 +2576,6 @@ public class HTMLScanner
                             }
                         }
                         fCurrentEntity.incLine();
-                        continue;
                     }
                     else if (c == -1) {
                         break;
@@ -2632,7 +2602,7 @@ public class HTMLScanner
                 int aindex = 0;
                 while (scanPseudoAttribute(fAttributes)) {
                 	// if we haven't scanned a value, remove the entry as values have special signification
-                	if (fAttributes.getValue(aindex).length() == 0) {
+                	if (fAttributes.getValue(aindex).isEmpty()) {
                 		fAttributes.removeAttributeAt(aindex); 
                 	}
                 	else {
@@ -2649,7 +2619,7 @@ public class HTMLScanner
 
                     // if the encoding is successfully changed, the stream will be processed again
                     // with the right encoding an we will come here again but without need to change the encoding
-                    final boolean xmlDeclNow = fIgnoreSpecifiedCharset || !changeEncoding(encoding);
+                    boolean xmlDeclNow = fIgnoreSpecifiedCharset || !changeEncoding(encoding);
                     if (xmlDeclNow) {
 	                    fBeginLineNumber = beginLineNumber;
 	                    fBeginColumnNumber = beginColumnNumber;
@@ -2718,14 +2688,14 @@ public class HTMLScanner
                         	content = removeSpaces(content);
                             int index1 = content.toLowerCase().indexOf("charset=");
                             if (index1 != -1) {
-                                final int index2 = content.indexOf(';', index1);
-                                final String charset = index2 != -1 ? content.substring(index1+8, index2) : content.substring(index1+8);
+                                int index2 = content.indexOf(';', index1);
+                                String charset = index2 != -1 ? content.substring(index1+8, index2) : content.substring(index1+8);
                                 changeEncoding(charset);
                             }
                         }
                     }
                     else {
-                        final String metaCharset = getValue(fAttributes, "charset");
+                        String metaCharset = getValue(fAttributes, "charset");
                         if (metaCharset != null) {
                             changeEncoding(metaCharset);
                         }
@@ -2766,12 +2736,12 @@ public class HTMLScanner
         /**
          * Removes all spaces for the string (remember: JDK 1.3!)
          */
-        private String removeSpaces(final String content) {
-        	StringBuffer sb = null;
+        private static String removeSpaces(String content) {
+        	StringBuilder sb = null;
         	for (int i=content.length()-1; i>=0; --i) {
         		if (Character.isWhitespace(content.charAt(i))) {
         			if (sb == null) {
-        				sb = new StringBuffer(content);
+        				sb = new StringBuilder(content);
         			}
         			sb.deleteCharAt(i);
         		}
@@ -3138,7 +3108,7 @@ public class HTMLScanner
         private boolean isEnded(String ename) {
             String content = new String(fCurrentEntity.buffer, fCurrentEntity.offset,
                 fCurrentEntity.length - fCurrentEntity.offset);
-            return content.toLowerCase().indexOf("</" + ename.toLowerCase() + ">") != -1;
+            return content.toLowerCase().contains("</" + ename.toLowerCase() + ">");
         }
 
     } // class ContentScanner
@@ -3282,7 +3252,7 @@ public class HTMLScanner
                         setScannerState(STATE_END_DOCUMENT);
                     }
                     else {
-                        fCurrentEntity = (CurrentEntity)fCurrentEntityStack.pop();
+                        fCurrentEntity = fCurrentEntityStack.pop();
                         setScannerState(STATE_CONTENT);
                     }
                     return true;
@@ -3502,7 +3472,7 @@ public class HTMLScanner
                 System.out.println("(read");
             }
             if (fPushbackOffset < fPushbackLength) {
-                return fByteBuffer[fPushbackOffset++];
+                return fByteBuffer[fPushbackOffset++] & 0xFF;
             }
             if (fCleared) {
                 return in.read();
@@ -3621,7 +3591,7 @@ public class HTMLScanner
         	// nothing
         }
 
-        LocationItem(final LocationItem other) {
+        LocationItem(LocationItem other) {
 			setValues(other.fBeginLineNumber, other.fBeginColumnNumber, other.fBeginCharacterOffset,
 					other.fEndLineNumber, other.fEndColumnNumber, other.fEndCharacterOffset);
 		}
@@ -3686,19 +3656,18 @@ public class HTMLScanner
 
         /** Returns a string representation of this object. */
         public String toString() {
-            StringBuffer str = new StringBuffer();
-            str.append(fBeginLineNumber);
-            str.append(':');
-            str.append(fBeginColumnNumber);
-            str.append(':');
-            str.append(fBeginCharacterOffset);
-            str.append(':');
-            str.append(fEndLineNumber);
-            str.append(':');
-            str.append(fEndColumnNumber);
-            str.append(':');
-            str.append(fEndCharacterOffset);
-            return str.toString();
+            String str = String.valueOf(fBeginLineNumber) +
+                    ':' +
+                    fBeginColumnNumber +
+                    ':' +
+                    fBeginCharacterOffset +
+                    ':' +
+                    fEndLineNumber +
+                    ':' +
+                    fEndColumnNumber +
+                    ':' +
+                    fEndCharacterOffset;
+            return str;
         } // toString():String
 
     } // class LocationItem
@@ -3708,40 +3677,40 @@ public class HTMLScanner
      * the new encoding. This means that the byte representation of some minimal html markup must
      * be the same in both encodings
      */ 
-    boolean isEncodingCompatible(final String encoding1, final String encoding2) {
+    boolean isEncodingCompatible(String encoding1, String encoding2) {
 		try {
             try {
                 return canRoundtrip(encoding1, encoding2);
             }
-            catch (final UnsupportedOperationException e) {
+            catch (UnsupportedOperationException e) {
                 // if encoding1 only supports decode, we can test it the other way to only decode with it
                 try {
                     return canRoundtrip(encoding2, encoding1);
                 }
-                catch (final UnsupportedOperationException e1) {
+                catch (UnsupportedOperationException e1) {
                     // encoding2 only supports decode too. Time to give up.
                     return false;
                 }
             }
 		}
-		catch (final UnsupportedEncodingException e) {
+		catch (UnsupportedEncodingException e) {
 			return false;
 		}
     }
 
-    private boolean canRoundtrip(final String encodeCharset, final String decodeCharset) throws UnsupportedEncodingException {
+    private static boolean canRoundtrip(String encodeCharset, String decodeCharset) throws UnsupportedEncodingException {
         final String reference = "<html><head><meta http-equiv=\"Content-Type\" content=\"text/html;charset=";
-        final byte[] bytesEncoding1 = reference.getBytes(encodeCharset);
-        final String referenceWithEncoding2 = new String(bytesEncoding1, decodeCharset);
+        byte[] bytesEncoding1 = reference.getBytes(encodeCharset);
+        String referenceWithEncoding2 = new String(bytesEncoding1, decodeCharset);
         return reference.equals(referenceWithEncoding2);
     }
 
-    private boolean endsWith(final XMLStringBuffer buffer, final String string) {
-		final int l = string.length();
+    private static boolean endsWith(XMLStringBuffer buffer, String string) {
+		int l = string.length();
 		if (buffer.length < l) {
 			return false;
 		}
-		final String s = new String(buffer.ch, buffer.length-l, l);
+		String s = new String(buffer.ch, buffer.length-l, l);
 		return string.equals(s);
 	}
 
@@ -3758,7 +3727,7 @@ public class HTMLScanner
                  return -1;
              }
          }
-         final char c = fCurrentEntity.getNextChar();
+         char c = fCurrentEntity.getNextChar();
          if (DEBUG_BUFFER) { 
              fCurrentEntity.debugBufferIfNeeded(")read: ", " -> " + c);
          }
@@ -3770,9 +3739,9 @@ public class HTMLScanner
      */
 	private boolean endCommentAvailable() throws IOException {
 		int nbCaret = 0;
-        final int originalOffset = fCurrentEntity.offset;
-        final int originalColumnNumber = fCurrentEntity.getColumnNumber();
-        final int originalCharacterOffset = fCurrentEntity.getCharacterOffset();
+        int originalOffset = fCurrentEntity.offset;
+        int originalColumnNumber = fCurrentEntity.getColumnNumber();
+        int originalCharacterOffset = fCurrentEntity.getCharacterOffset();
 
 		while (true) {
 	        int c = readPreservingBufferContent();
@@ -3797,13 +3766,13 @@ public class HTMLScanner
      * Reduces the buffer to the content between start and end marker when
      * only whitespaces are found before the startMarker as well as after the end marker
      */
-	static void reduceToContent(final XMLStringBuffer buffer, final String startMarker, final String endMarker) {
+	static void reduceToContent(XMLStringBuffer buffer, String startMarker, String endMarker) {
 		int i = 0;
 		int startContent = -1;
-		final int l1 = startMarker.length();
-		final int l2 = endMarker.length();
+		int l1 = startMarker.length();
+		int l2 = endMarker.length();
 		while (i < buffer.length - l1 - l2) {
-			final char c = buffer.ch[buffer.offset+i];
+			char c = buffer.ch[buffer.offset+i];
 			if (Character.isWhitespace(c)) {
 				++i;
 			}
@@ -3822,7 +3791,7 @@ public class HTMLScanner
 		
 		i = buffer.length - 1;
 		while (i > startContent + l2) {
-			final char c = buffer.ch[buffer.offset+i];
+			char c = buffer.ch[buffer.offset+i];
 			if (Character.isWhitespace(c)) {
 				--i;
 			}

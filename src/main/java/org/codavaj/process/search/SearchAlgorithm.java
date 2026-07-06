@@ -1,18 +1,20 @@
 package org.codavaj.process.search;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.List;
-import java.util.logging.Logger;
 
 import org.codavaj.type.Package;
 import org.codavaj.type.TypeFactory;
 
+
 public class SearchAlgorithm {
 
-    private static final Logger logger = Logger.getLogger(SearchAlgorithm.class.getName());
+    private static final Logger logger = System.getLogger(SearchAlgorithm.class.getName());
 
-    private TypeFactory docFactory;
-    private TypeFactory jarFactory;
-    private SearchContext ctx;
+    private final TypeFactory docFactory;
+    private final TypeFactory jarFactory;
+    private final SearchContext ctx;
 
     public SearchAlgorithm( TypeFactory javadoc, TypeFactory jar, SearchContext ctx ) {
         this.docFactory = javadoc;
@@ -24,13 +26,13 @@ public class SearchAlgorithm {
         Package javadocRoot = docFactory.getDefaultPackage();
         Package jarRoot = jarFactory.getDefaultPackage();
 
-        logger.info("Attempting " + javadocRoot.getName() + " -> " + jarRoot.getName());
+        logger.log(Level.INFO, "Attempting " + javadocRoot.getName() + " -> " + jarRoot.getName());
         ctx.setMap(javadocRoot, jarRoot);
 
         if ( matchAll(javadocRoot, jarRoot )) {
-            logger.info( "Matched All " + javadocRoot.getName() +" -> "  + jarRoot.getName());
+            logger.log(Level.INFO,  "Matched All " + javadocRoot.getName() +" -> "  + jarRoot.getName());
         } else {
-            logger.info("NOT Matched All " + javadocRoot.getName() +" -> "  + jarRoot.getName());
+            logger.log(Level.INFO, "NOT Matched All " + javadocRoot.getName() +" -> "  + jarRoot.getName());
             ctx.removeMap(javadocRoot, jarRoot);
         }
 
@@ -45,7 +47,7 @@ public class SearchAlgorithm {
         boolean matchesAllSubPackages = true;
         for (Package docsubPackage : docsubPackages) {
             if (!matchAny(docsubPackage, jarsubPackages)) {
-                logger.info("Package " + docsubPackage.getName() + " doesn't match any sub packages of " + jarPackage.getName());
+                logger.log(Level.INFO, "Package " + docsubPackage.getName() + " doesn't match any sub packages of " + jarPackage.getName());
                 matchesAllSubPackages = false;
                 break;
             }
@@ -57,14 +59,14 @@ public class SearchAlgorithm {
     private boolean matchAny( Package javadocPackage, List<Package> jarPackages ) {
         for (Package jarPackage : jarPackages) {
             if (ctx.getMap(jarPackage) != null) {
-                logger.info("Already mapped " + jarPackage.getName());
+                logger.log(Level.INFO, "Already mapped " + jarPackage.getName());
                 continue;
             }
 
-            logger.info("Attempting " + javadocPackage.getName() + " -> " + jarPackage.getName());
+            logger.log(Level.INFO, "Attempting " + javadocPackage.getName() + " -> " + jarPackage.getName());
             ctx.setMap(javadocPackage, jarPackage);
             if (matchAll(javadocPackage, jarPackage)) {
-                logger.info("Matched ALL " + javadocPackage.getName() + " -> " + jarPackage.getName());
+                logger.log(Level.INFO, "Matched ALL " + javadocPackage.getName() + " -> " + jarPackage.getName());
                 return true;
             }
             ctx.removeMap(javadocPackage, jarPackage);

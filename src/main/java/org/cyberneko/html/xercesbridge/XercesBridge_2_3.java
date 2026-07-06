@@ -29,17 +29,17 @@ public class XercesBridge_2_3 extends XercesBridge_2_2
 	 */
 	public XercesBridge_2_3() throws InstantiationException {
         try {
-        	final Class[] args = {String.class, String.class};
+        	Class<?>[] args = {String.class, String.class};
         	NamespaceContext.class.getMethod("declarePrefix", args);
         }
-        catch (final NoSuchMethodException e) {
+        catch (NoSuchMethodException e) {
             // means that we're not using Xerces 2.3 or higher
             throw new InstantiationException(e.getMessage());
         }
 	}
 
-	public void NamespaceContext_declarePrefix(final NamespaceContext namespaceContext, 
-			final String ns, String avalue) {
+	public void NamespaceContext_declarePrefix(NamespaceContext namespaceContext,
+                                               String ns, String avalue) {
         namespaceContext.declarePrefix(ns, avalue);
 	}
 }

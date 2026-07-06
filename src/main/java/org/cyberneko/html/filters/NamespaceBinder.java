@@ -16,9 +16,11 @@
 
 package org.cyberneko.html.filters;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Enumeration;
+import java.util.List;
 import java.util.Locale;
-import java.util.Vector;
 
 import org.apache.xerces.xni.Augmentations;
 import org.apache.xerces.xni.NamespaceContext;
@@ -30,6 +32,7 @@ import org.apache.xerces.xni.parser.XMLComponentManager;
 import org.apache.xerces.xni.parser.XMLConfigurationException;
 import org.cyberneko.html.HTMLElements;
 import org.cyberneko.html.xercesbridge.XercesBridge;
+
 
 /**
  * This filter binds namespaces if namespace processing is turned on
@@ -364,19 +367,19 @@ public class NamespaceBinder
      * @see #NAMES_LOWERCASE
      * @see #NAMES_UPPERCASE
      */
-    protected static final short getNamesValue(String value) {
+    protected static short getNamesValue(String value) {
         if (value.equals("lower")) { return NAMES_LOWERCASE; }
         if (value.equals("upper")) { return NAMES_UPPERCASE; }
         return NAMES_NO_CHANGE;
     } // getNamesValue(String):short
 
     /** Modifies the given name based on the specified mode. */
-    protected static final String modifyName(String name, short mode) {
-        switch (mode) {
-            case NAMES_UPPERCASE: return name.toUpperCase(Locale.ENGLISH);
-            case NAMES_LOWERCASE: return name.toLowerCase(Locale.ENGLISH);
-        }
-        return name;
+    protected static String modifyName(String name, short mode) {
+        return switch (mode) {
+            case NAMES_UPPERCASE -> name.toUpperCase(Locale.ENGLISH);
+            case NAMES_LOWERCASE -> name.toLowerCase(Locale.ENGLISH);
+            default -> name;
+        };
     } // modifyName(String,short):String
 
     //
@@ -417,8 +420,8 @@ public class NamespaceBinder
                 attrs.setName(i, fQName);
 
                 // declare prefix
-                String prefix = alocal != aname ? alocal : "";
-                String uri = avalue.length() > 0 ? avalue : null;
+                String prefix = !alocal.equals(aname) ? alocal : "";
+                String uri = !avalue.isEmpty() ? avalue : null;
                 if (fOverrideNamespaces && 
                     prefix.equals(element.prefix) &&
                     HTMLElements.getElement(element.localpart, null) != null) {
@@ -462,7 +465,7 @@ public class NamespaceBinder
             prefix = !fQName.rawname.equals("xmlns")
                    ? (fQName.prefix != null ? fQName.prefix : "") : "xmlns";
             // PATCH: Joseph Walton
-            if (!prefix.equals("")) {
+            if (!prefix.isEmpty()) {
                 fQName.uri = prefix.equals("xml") ? XML_URI : fNamespaceContext.getURI(prefix);
             }
             // NOTE: You would think the xmlns namespace would be handled
@@ -520,7 +523,7 @@ public class NamespaceBinder
         /** Get URI. */
         public String getURI(String prefix) {
             for (int i = fLevels[fTop]-1; i >= 0; i--) {
-                final Entry entry = fEntries[i];
+                Entry entry = fEntries[i];
                 if (entry.prefix.equals(prefix)) {
                     return entry.uri;
                 }
@@ -589,7 +592,7 @@ public class NamespaceBinder
         /** Get prefix. */
         public String getPrefix(String uri) {
             for (int i = fLevels[fTop]-1; i >= 0; i--) {
-                final Entry entry = fEntries[i];
+                Entry entry = fEntries[i];
                 if (entry.uri.equals(uri)) {
                     return entry.prefix;
                 }
@@ -598,15 +601,15 @@ public class NamespaceBinder
         } // getPrefix(String):String
 
         /** Get all prefixes. */
-        public Enumeration getAllPrefixes() {
-            Vector prefixes = new Vector();
+        public Enumeration<String> getAllPrefixes() {
+            List<String> prefixes = new ArrayList<>();
             for (int i = fLevels[1]; i < fLevels[fTop]; i++) {
                 String prefix = fEntries[i].prefix;
                 if (!prefixes.contains(prefix)) {
-                    prefixes.addElement(prefix);
+                    prefixes.add(prefix);
                 }
             }
-            return prefixes.elements();
+            return Collections.enumeration(prefixes);
         } // getAllPrefixes():Enumeration
 
         //
@@ -621,10 +624,10 @@ public class NamespaceBinder
             //
 
             /** Prefix. */
-            public String prefix;
+            public final String prefix;
 
             /** URI. */
-            public String uri;
+            public final String uri;
 
             //
             // Constructors

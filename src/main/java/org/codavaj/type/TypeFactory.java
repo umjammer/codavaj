@@ -16,6 +16,8 @@
 
 package org.codavaj.type;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.ArrayList;
 import java.util.Enumeration;
 import java.util.List;
@@ -23,23 +25,22 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.zip.ZipEntry;
 
 import org.codavaj.process.docparser.FullyQualifiedNameMap;
 import org.codavaj.type.reflection.ReflectionUtils;
 import org.codavaj.type.reflection.SingleJarClassLoader;
 
+
 /**
  * A container for Types.
  */
 public class TypeFactory {
 
-    private static final Logger logger = Logger.getLogger(TypeFactory.class.getName());
+    private static final Logger logger = System.getLogger(TypeFactory.class.getName());
 
-    private Map<String, Type> types = new TreeMap<>();
-    private Map<String, Package> packages = new TreeMap<>();
+    private final Map<String, Type> types = new TreeMap<>();
+    private final Map<String, Package> packages = new TreeMap<>();
 
     /**
      * Creates a new TypeFactory object.
@@ -171,10 +172,10 @@ public class TypeFactory {
                     try {
                         enclosingType.addInnerType(type);
                     } catch (IllegalArgumentException e) {
-                        logger.info("type " + type.getShortName() + " was already defined in type " + enclosingType.getTypeName());
+                        logger.log(Level.INFO, "type " + type.getShortName() + " was already defined in type " + enclosingType.getTypeName());
                     }
                 } else {
-                    logger.warning("enclosing type " + type.getEnclosingType() + " was not found in type " + type.getTypeName());
+                    logger.log(Level.WARNING, "enclosing type " + type.getEnclosingType() + " was not found in type " + type.getTypeName());
                 }
             }
 
