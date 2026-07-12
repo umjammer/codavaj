@@ -72,5 +72,3 @@ public class Test1 extends AbstractAction implements Runnable, Serializable, Clo
         return null;
     }
 }
-
-/* */

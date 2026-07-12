@@ -18,12 +18,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 /**
- * Testcase.
+ * TestCase.
  *
  * @author <a href="mailto:umjammer@gmail.com">Naohide Sano</a> (umjammer)
  * @version 0.00 2019/05/09 umjammer initial version <br>
  */
-class Testcase {
+class TestCase {
 
     @ParameterizedTest
     @CsvSource({
@@ -65,15 +65,21 @@ class Testcase {
 System.err.println(path1 + ", " + path2 + " (" + version + ")");
 System.err.println(checksum1.getValue() + ", " + checksum2.getValue());
 
-                ProcessBuilder pb = new ProcessBuilder().command("diff", "-ru", "-x", ".DS_Store", "src/test/resources/codavaj/" + expected, "tmp/test/" + version);
+                ProcessBuilder pb = new ProcessBuilder().inheritIO().redirectErrorStream(true)
+                        .command("diff", "-ru", "-x", ".DS_Store", "src/test/resources/codavaj/" + expected, "tmp/test/" + version);
 System.err.println(String.join(" ", pb.command()));
                 pb.inheritIO();
-                pb.start();
+                Process p = pb.start();
+                p.waitFor();
+
+//                try (Scanner s = new Scanner(p.getInputStream())) { // inheritIO
+//                    while (s.hasNextLine()) {
+//                        System.err.println(s.nextLine());
+//                    }
+//                }
             }
 
-            assertEquals(checksum1.getValue(), checksum2.getValue());
+            assertEquals(checksum1.getValue(), checksum2.getValue(), version);
         }
     }
 }
-
-/* */

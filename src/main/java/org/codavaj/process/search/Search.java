@@ -16,19 +16,20 @@
 
 package org.codavaj.process.search;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 
 import org.codavaj.ProcessException;
 import org.codavaj.process.Progressive;
 import org.codavaj.type.TypeFactory;
+
 
 /**
  * DOCUMENT ME!
  */
 public class Search implements Progressive<Void> {
 
-    private static final Logger logger = Logger.getLogger(Search.class.getName());
+    private static final Logger logger = System.getLogger(Search.class.getName());
 
     private TypeFactory javadocTypeFactory;
     private TypeFactory jarTypeFactory;

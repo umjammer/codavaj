@@ -13,10 +13,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.codavaj.process.docparser.DocParser;
-import org.codavaj.type.Type;
-import org.codavaj.type.TypeFactory;
-
 import com.github.javaparser.StaticJavaParser;
 import com.github.javaparser.ast.CompilationUnit;
 import com.github.javaparser.ast.body.ClassOrInterfaceDeclaration;
@@ -24,10 +20,13 @@ import com.github.javaparser.ast.body.ConstructorDeclaration;
 import com.github.javaparser.ast.body.FieldDeclaration;
 import com.github.javaparser.ast.body.MethodDeclaration;
 import com.github.javaparser.ast.body.VariableDeclarator;
-import com.github.javaparser.ast.comments.JavadocComment;
+import com.github.javaparser.ast.comments.TraditionalJavadocComment;
 import com.github.javaparser.ast.visitor.VoidVisitorAdapter;
 import com.github.javaparser.utils.Pair;
 import com.google.common.collect.Streams;
+import org.codavaj.process.docparser.DocParser;
+import org.codavaj.type.Type;
+import org.codavaj.type.TypeFactory;
 import vavi.util.Debug;
 
 
@@ -46,7 +45,7 @@ public class JavaParserCommentator {
     public TypeFactory analyze(String javadocdir, List<String> externalLinks) throws Exception {
 Debug.println("analyze start: " + packageFilter);
         DocParser dp = new DocParser();
-        dp.setJavadocClassName(packageFilter + "(\\.[\\w]+)*\\.[A-Z]\\w+$");
+        dp.setJavadocClassName(packageFilter + "([\\w]+\\.)*[A-Z]\\w+$");
         dp.setJavadocDirName(javadocdir);
         dp.setExternalLinks(externalLinks);
         dp.addProgressListener(System.err::println);
@@ -106,7 +105,7 @@ System.err.println("SK: " + source);
 //                            System.out.println("NEW:");
 //                            System.out.println(s);
 
-                        n.setComment(new JavadocComment(t.getInnerCommentAsString().get()));
+                        n.setComment(new TraditionalJavadocComment(t.getInnerCommentAsString().get()));
 System.err.println("RC: " + "CLASS: " + n.getNameAsString());
                     }));
                     super.visit(n, arg);
@@ -128,7 +127,7 @@ System.err.println("RC: " + "CLASS: " + n.getNameAsString());
 //                                    System.out.println("NEW:");
 //                                    System.out.println(s);
 
-                                n.setComment(new JavadocComment(f.getInnerCommentAsString().get()));
+                                n.setComment(new TraditionalJavadocComment(f.getInnerCommentAsString().get()));
                                 System.err.println("RC: " + "FIELD: " + v.getNameAsString());
                             }));
                         } else {
@@ -155,7 +154,7 @@ System.err.println("IG: " + "FIELD: " + v.getNameAsString());
 //                                System.out.println("NEW:");
 //                                System.out.println(s);
 
-                                n.setComment(new JavadocComment(m.getInnerCommentAsString().get()));
+                                n.setComment(new TraditionalJavadocComment(m.getInnerCommentAsString().get()));
                                 System.err.println("RC: " + "METHOD: " + getSignatureString(n));
                             });
 
@@ -181,7 +180,7 @@ System.err.println("IG: " + "METHOD: " + getSignatureString(n));
                         type.getType(((ClassOrInterfaceDeclaration) n.getParentNode().get()).getNameAsString()).flatMap(t -> t.getMethod(getSignatureString(n))).ifPresent(m -> {
                             m.getCommentAsString().ifPresent(s -> {
 
-                                n.setComment(new JavadocComment(m.getInnerCommentAsString().get()));
+                                n.setComment(new TraditionalJavadocComment(m.getInnerCommentAsString().get()));
                                 System.err.println("RC: " + "CONSTRUCTOR: " + getSignatureString(n));
                             });
 
@@ -233,5 +232,3 @@ System.err.println("WT: "+ result);
         }
     }
 }
-
-/* */

@@ -9,7 +9,7 @@ import java.util.zip.ZipEntry;
 
 public class SingleJarClassLoader extends ClassLoader {
 
-    JarFile jarFile;
+    final JarFile jarFile;
 
     public SingleJarClassLoader(JarFile jarFile) {
         this.jarFile = jarFile;

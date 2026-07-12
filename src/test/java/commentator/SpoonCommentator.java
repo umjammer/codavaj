@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.github.javaparser.utils.Pair;
 import com.google.common.collect.Streams;
-import kotlin.Pair;
 import org.codavaj.process.docparser.DocParser;
 import org.codavaj.type.Type;
 import org.codavaj.type.TypeFactory;
@@ -41,7 +41,7 @@ public class SpoonCommentator {
     public TypeFactory analyze(String javadocdir, List<String> externalLinks) throws Exception {
 Debug.println("analyze start: " + packageFilter);
         DocParser dp = new DocParser();
-        dp.setJavadocClassName(packageFilter + "(\\.[\\w]+)*\\.[A-Z]\\w+$");
+        dp.setJavadocClassName(packageFilter + "([\\w]+\\.)*[A-Z]\\w+$");
         dp.setJavadocDirName(javadocdir);
         dp.setExternalLinks(externalLinks);
         dp.addProgressListener(System.err::println);
@@ -96,9 +96,9 @@ System.err.println("SK: " + sourcePath);
                         type.getType(((CtClassImpl<?>) element.getParent()).getSimpleName()).ifPresent(t -> {
 System.err.println("CM: METHOD: " + getSignatureString(element));
                             t.getMethod(getSignatureString(element)).ifPresent(m -> Streams.zip(m.getParameterList().stream(), element.getParameters().stream(), Pair::new)
-                            .filter(p -> !p.getFirst().getName().equals(p.getSecond().getSimpleName())).forEach(p -> {
-System.err.println("RN: " + "PARAM: " + p.getSecond().getSimpleName() + " -> " + p.getFirst().getName() + " \t\t/ " + getSignatureString(element));
-                                p.getSecond().setSimpleName(p.getFirst().getName()); // TODO this is not refactoring
+                            .filter(p -> !p.a.getName().equals(p.b.getSimpleName())).forEach(p -> {
+System.err.println("RN: " + "PARAM: " + p.b.getSimpleName() + " -> " + p.a.getName() + " \t\t/ " + getSignatureString(element));
+                                p.b.setSimpleName(p.a.getName()); // TODO this is not refactoring
                             }));
                         });
                     }
@@ -122,9 +122,9 @@ System.err.println("RN: " + "PARAM: " + p.getSecond().getSimpleName() + " -> " +
                         type.getType(((CtClassImpl<?>) element.getParent()).getSimpleName()).ifPresent(t -> {
 System.err.println("CM: CONSTRUCTOR: " + getSignatureString(element));
                             t.getMethod(getSignatureString(element)).ifPresent(m -> Streams.zip(m.getParameterList().stream(), element.getParameters().stream(), Pair::new)
-                            .filter(p -> !p.getFirst().getName().equals(p.getSecond().getSimpleName())).forEach(p -> {
-System.err.println("RN: " + "PARAM: " + p.getSecond().getSimpleName() + " -> " + p.getFirst().getName() + " \t\t/ " + getSignatureString(element));
-                                p.getSecond().setSimpleName(p.getFirst().getName()); // TODO this is not refactoring
+                            .filter(p -> !p.a.getName().equals(p.b.getSimpleName())).forEach(p -> {
+System.err.println("RN: " + "PARAM: " + p.b.getSimpleName() + " -> " + p.a.getName() + " \t\t/ " + getSignatureString(element));
+                                p.b.setSimpleName(p.a.getName()); // TODO this is not refactoring
                             }));
                         });
                     }
@@ -150,5 +150,3 @@ System.err.println("WR: "+ result);
         }
     }
 }
-
-/* */

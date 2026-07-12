@@ -6,12 +6,12 @@
 
 package org.codavaj.process.docparser;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import org.codavaj.type.Type;
 import org.cyberneko.html.filters.ElementRemover;
@@ -20,6 +20,7 @@ import org.dom4j.Element;
 import org.dom4j.Node;
 
 import static com.rainerhahnekamp.sneakythrow.Sneaky.sneaked;
+
 
 /**
  * for version 1.8.x
@@ -31,7 +32,7 @@ import static com.rainerhahnekamp.sneakythrow.Sneaky.sneaked;
  */
 public class ParserUtils8 extends ParserUtils {
 
-    private static final Logger logger = Logger.getLogger(ParserUtils8.class.getName());
+    private static final Logger logger = System.getLogger(ParserUtils8.class.getName());
 
     /* details */
     @Override
@@ -50,7 +51,7 @@ public class ParserUtils8 extends ParserUtils {
                             commentText.add(line.trim());
                         }
                     } else {
-logger.fine("ignore 1: " + text);
+logger.log(Level.DEBUG, "ignore 1: " + text);
                     }
                 } else if ("DL".equals(node.getName())) {
                     List<Node> nodes = node.selectNodes("*[name()='DT' or name()='DD']");
@@ -277,7 +278,7 @@ logger.log(Level.WARNING, "ignore 5: " + node.asXML());
                 combinedText.append(convertNodesToString(n));
             }
             String text = combinedText.toString().trim().replaceFirst("^.+\\s*" + keyword + "\\s+([\\w_\\$\\.\\<\\>]+)\\s*.*$", "$1");
-            if (text.length() > 0) {
+            if (!text.isEmpty()) {
                 String typeName = fqnm.toFullyQualifiedName(t, text);
                 t.setSuperType(typeName);
             }
@@ -311,7 +312,7 @@ logger.log(Level.WARNING, "ignore 5: " + node.asXML());
         String extension = t.isInterface() ? "extends" : "implements";
 
         List<?> implementsTypeAs = typeXml.selectNodes("//LI/text()[contains(.,'" + extension + "')]/following-sibling::A");
-        if (implementsTypeAs != null && implementsTypeAs.size() > 0) {
+        if (implementsTypeAs != null && !implementsTypeAs.isEmpty()) {
             for (Object implementsTypeA : implementsTypeAs) {
                 Node node = (Node) implementsTypeA;
 

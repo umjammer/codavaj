@@ -85,5 +85,3 @@ public class ParserUtils10 extends ParserUtils8 { // i don't have v10 javadoc, s
         return versionComparator.compare(version, "10.0.0") >= 0 && versionComparator.compare(version, "11.0.0") < 0;
     }
 }
-
-/* */

@@ -23,7 +23,7 @@ public class ProgressEvent {
 
     private int done;
     private int todo;
-    private String message;
+    private final String message;
 
     /**
      * Creates a new ProgressEvent object.

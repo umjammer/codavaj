@@ -3,15 +3,10 @@
 
   <groupId>org.codavaj</groupId>
   <artifactId>codavaj</artifactId>
-  <version>1.4.6</version>
+  <version>1.4.7</version>
 
   <description>
-TODO
-
-    use vavi-util-screenscraping?
-    interface default
-
-    Spoon</description>
+</description>
   <url>https://github.com/umjammer/codavaj</url>
   <scm>
     <url>https://github.com/umjammer/codavaj</url>
@@ -110,7 +105,7 @@ TODO
           <plugin>
             <groupId>org.codehaus.mojo</groupId>
             <artifactId>exec-maven-plugin</artifactId>
-            <version>3.0.0</version>
+            <version>3.1.1</version>
             <executions>
               <execution>
                 <id>retrieve-config</id>
@@ -129,7 +124,7 @@ TODO
           <plugin>
             <groupId>org.codehaus.mojo</groupId>
             <artifactId>properties-maven-plugin</artifactId>
-            <version>1.0.0</version>
+            <version>1.2.1</version>
             <executions>
               <execution>
                 <id>read-properties</id>
@@ -149,18 +144,24 @@ TODO
       </build>
 
       <dependencies>
+<!--
         <dependency>
           <groupId>com.sun</groupId>
           <artifactId>tools</artifactId>
           <version>1.8.0</version>
           <scope>system</scope>
-          <systemPath>${jre8.home}/../lib/tools.jar</systemPath>
+          <systemPath>${java.home}/../lib/tools.jar</systemPath>
         </dependency>
+-->
       </dependencies>
     </profile>
 
     <profile>
       <id>comment</id>
+      <properties>
+        <comment.external>https://docs.oracle.com/javase/jp/8/docs/api/</comment.external>
+        <comment.package>(\w+)+</comment.package>
+      </properties>
       <build>
         <plugins>
           <plugin>
@@ -181,16 +182,60 @@ TODO
                         <path refid="maven.test.classpath"/>
                       </classpath>
                       <jvmarg value="-Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties" />
+                      <arg value="${comment.javadoc}" /> <!-- javadocDir -->
+                      <arg value="${comment.external}" /> <!-- externalLink -->
+                      <arg value="${comment.source}" /> <!-- sourceDir -->
+                      <arg value="${comment.out}" /> <!-- outputDir -->
+                      <arg value="${comment.package}" /> <!-- packageFilter -->
+                    </java>
+                  </target>
+                </configuration>
+              </execution>
+              <execution>
+                <id>rewrite</id>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <java classname="commentator.RewriteCommentator" fork="true">
+                      <classpath>
+                        <path refid="maven.compile.classpath"/>
+                        <path refid="maven.test.classpath"/>
+                      </classpath>
+                      <jvmarg value="-Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties" />
                       <jvmarg line="--add-exports jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED" />
                       <jvmarg line="--add-exports jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED" />
                       <jvmarg line="--add-exports jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED" />
                       <jvmarg line="--add-exports jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED" />
                       <jvmarg line="--add-exports jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED" />
-                      <arg value="${user.home}/src/java/jsapi/tmp/javadoc" /> <!-- javadocDir -->
-                      <arg value="https://docs.oracle.com/javase/jp/8/docs/api/" /> <!-- externalLink -->
-                      <arg value="${user.home}/src/java/jsapi/src/main/java" /> <!-- sourceDir -->
-                      <arg value="${user.home}/src/java/jsapi/tmp/src" /> <!-- outputDir -->
-                      <arg value="javax\.speech" /> <!-- packageFilter -->
+                      <arg value="${comment.javadoc}" /> <!-- javadocDir -->
+                      <arg value="${comment.external}" /> <!-- externalLink -->
+                      <arg value="${comment.source}" /> <!-- sourceDir -->
+                      <arg value="${comment.out}" /> <!-- outputDir -->
+                      <arg value="${comment.package}" /> <!-- packageFilter -->
+                    </java>
+                  </target>
+                </configuration>
+              </execution>
+              <execution>
+                <id>jdt</id>
+                <goals>
+                  <goal>run</goal>
+                </goals>
+                <configuration>
+                  <target>
+                    <java classname="commentator.JdtCommentator" fork="true">
+                      <classpath>
+                        <path refid="maven.compile.classpath"/>
+                        <path refid="maven.test.classpath"/>
+                      </classpath>
+                      <jvmarg value="-Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties" />
+                      <arg value="${comment.javadoc}" /> <!-- javadocDir -->
+                      <arg value="${comment.external}" /> <!-- externalLink -->
+                      <arg value="${comment.source}" /> <!-- sourceDir -->
+                      <arg value="${comment.out}" /> <!-- outputDir -->
+                      <arg value="${comment.package}" /> <!-- packageFilter -->
                     </java>
                   </target>
                 </configuration>
@@ -207,12 +252,13 @@ TODO
                         <path refid="maven.compile.classpath"/>
                         <path refid="maven.test.classpath"/>
                       </classpath>
+                      <jvmarg value="-ea" />
                       <jvmarg value="-Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties" />
-                      <arg value="${user.home}/src/java/jsapi/tmp/javadoc" /> <!-- javadocDir -->
-                      <arg value="https://docs.oracle.com/javase/jp/8/docs/api/" /> <!-- externalLink -->
-                      <arg value="${user.home}/src/java/jsapi/src/main/java" /> <!-- sourceDir -->
-                      <arg value="${user.home}/src/java/jsapi/tmp/src" /> <!-- outputDir -->
-                      <arg value="javax\.speech" /> <!-- packageFilter -->
+                      <arg value="${comment.javadoc}" /> <!-- javadocDir -->
+                      <arg value="${comment.external}" /> <!-- externalLink -->
+                      <arg value="${comment.source}" /> <!-- sourceDir -->
+                      <arg value="${comment.out}" /> <!-- outputDir -->
+                      <arg value="${comment.package}" /> <!-- packageFilter -->
                     </java>
                   </target>
                 </configuration>
@@ -230,10 +276,9 @@ TODO
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.10.1</version>
+        <version>3.12.1</version>
         <configuration>
-          <source>17</source>
-          <target>17</target>
+          <release>17</release>
         </configuration>
       </plugin>
       <plugin>
@@ -258,7 +303,7 @@ TODO
         <!-- javadoc:javadoc -->
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-javadoc-plugin</artifactId>
-        <version>3.1.0</version>
+        <version>3.5.0</version>
         <configuration>
           <additionalJOption>-J-Duser.language=en_US</additionalJOption> <!-- ad-hoc -->
           <locale>en_US</locale> <!-- doesn't work why ??? -->
@@ -271,9 +316,9 @@ TODO
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
-        <version>3.0.0-M7</version>
+        <version>3.2.5</version>
         <configuration>
-          <forkMode>once</forkMode>
+          <forkCount>1</forkCount>
           <argLine>
             -Xms2048m -Xmx4096m
             -Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties
@@ -296,7 +341,7 @@ TODO
       <dependency>
         <groupId>org.junit</groupId>
         <artifactId>junit-bom</artifactId>
-        <version>5.9.1</version>
+        <version>6.0.3</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -310,49 +355,25 @@ TODO
       <version>2.12.2</version>
     </dependency>
     <dependency>
-      <groupId>org.httpunit</groupId>
+      <groupId>com.github.hazendaz.httpunit</groupId>
       <artifactId>httpunit</artifactId>
-      <version>1.7.3</version>
-      <exclusions>
-        <exclusion>
-          <groupId>nekohtml</groupId>
-          <artifactId>nekohtml</artifactId>
-        </exclusion>
-        <exclusion>
-          <groupId>xerces</groupId>
-          <artifactId>xmlParserAPIs</artifactId>
-        </exclusion>
-        <exclusion>
-          <groupId>xerces</groupId>
-          <artifactId>xercesImpl</artifactId>
-        </exclusion>
-      </exclusions>
+      <version>2.5.0</version>
     </dependency>
     <dependency>
       <groupId>org.dom4j</groupId>
       <artifactId>dom4j</artifactId>
-      <version>2.1.3</version>
+      <version>2.2.0</version>
     </dependency>
-    <dependency>
-      <groupId>net.sourceforge.nekohtml</groupId>
-      <artifactId>nekohtml</artifactId>
-      <version>1.9.16</version> <!-- TODO 1.9.22 causes error for v6 perser-->
-      <exclusions>
-        <exclusion>
-          <groupId>xerces</groupId>
-          <artifactId>xercesImpl</artifactId>
-        </exclusion>
-      </exclusions>
-    </dependency>
+    <!-- nekohtml is discontinued; its 1.9.22 source tree is vendored under org.cyberneko.html -->
     <dependency>
       <groupId>org.apache.ant</groupId>
       <artifactId>ant</artifactId>
-      <version>1.10.12</version>
+      <version>1.10.15</version>
     </dependency>
     <dependency>
-      <groupId>com.github.jaxen-xpath</groupId>
+      <groupId>jaxen</groupId>
       <artifactId>jaxen</artifactId>
-      <version>1.2.0</version>
+      <version>2.0.6</version>
     </dependency>
     <dependency>
       <groupId>com.rainerhahnekamp</groupId>
@@ -362,7 +383,7 @@ TODO
     <dependency>
       <groupId>com.github.umjammer</groupId>
       <artifactId>vavi-commons</artifactId>
-      <version>1.1.8</version>
+      <version>1.1.17</version>
     </dependency>
 
     <dependency>
@@ -383,46 +404,59 @@ TODO
 
     <dependency>
       <groupId>com.github.javaparser</groupId>
-      <artifactId>javaparser-symbol-solver-core</artifactId>
-      <version>3.24.7</version>
+      <artifactId>javaparser-core</artifactId>
+      <version>3.28.0</version>
       <scope>test</scope>
     </dependency>
 
     <dependency>
-      <groupId>com.netflix.devinsight.rewrite</groupId>
+      <groupId>org.openrewrite</groupId>
       <artifactId>rewrite-core</artifactId>
-      <version>1.4.0</version>
+      <version>8.78.4</version>
       <scope>test</scope>
-      <exclusions>
-        <exclusion>
-          <groupId>com.fasterxml.jackson.core</groupId>
-          <artifactId>jackson-annotations</artifactId>
-        </exclusion>
-        <exclusion>
-          <groupId>org.slf4j</groupId>
-          <artifactId>slf4j-api</artifactId>
-        </exclusion>
-      </exclusions>
+    </dependency>
+    <dependency>
+      <groupId>org.openrewrite</groupId>
+      <artifactId>rewrite-java</artifactId>
+      <version>8.72.6</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>33.5.0-jre</version>
     </dependency>
     <dependency>
       <groupId>org.slf4j</groupId>
       <artifactId>slf4j-jdk14</artifactId>
-      <version>2.0.3</version>
+      <version>2.0.18</version>
       <scope>test</scope>
     </dependency>
 
     <dependency>
       <groupId>org.eclipse.jdt</groupId>
       <artifactId>org.eclipse.jdt.core</artifactId>
-      <version>3.29.0</version>
+      <version>3.46.0</version>
       <scope>test</scope>
     </dependency>
 
     <dependency>
       <groupId>fr.inria.gforge.spoon</groupId>
       <artifactId>spoon-core</artifactId>
-      <version>10.2.0</version>
+      <version>11.4.1-beta-1</version>
       <scope>test</scope>
+      <exclusions>
+        <exclusion>
+          <groupId>org.codehaus.plexus</groupId>
+          <artifactId>plexus-utils</artifactId>
+        </exclusion>
+      </exclusions>
     </dependency>
+<dependency>
+  <groupId>org.codehaus.plexus</groupId>
+  <artifactId>plexus-utils</artifactId>
+  <version>4.0.3</version>
+  <scope>test</scope>
+</dependency>
   </dependencies>
 </project>

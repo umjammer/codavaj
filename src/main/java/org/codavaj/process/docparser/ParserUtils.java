@@ -18,8 +18,11 @@ package org.codavaj.process.docparser;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,10 +38,9 @@ import java.util.NoSuchElementException;
 import java.util.ResourceBundle;
 import java.util.ServiceLoader;
 import java.util.StringTokenizer;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import org.codavaj.type.EnumConst;
 import org.codavaj.type.Field;
@@ -56,15 +58,17 @@ import org.dom4j.io.XMLWriter;
 import org.dom4j.tree.DefaultText;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
+import vavi.util.Debug;
 
 import static com.rainerhahnekamp.sneakythrow.Sneaky.sneaked;
+
 
 /**
  * for version ~ 1.6.x
  */
 public class ParserUtils implements Parser {
 
-    private static final Logger logger = Logger.getLogger(ParserUtils.class.getName());
+    private static final Logger logger = System.getLogger(ParserUtils.class.getName());
 
     /**
      * Return the classname from a filename.
@@ -126,7 +130,7 @@ public class ParserUtils implements Parser {
         } else if (text.contains(rb.getString("token.default"))) {
             return "ignore";
         } else {
-logger.fine("unhandled tag: " + text);
+logger.log(Level.DEBUG, "unhandled tag: " + text);
             return text;
         }
     }
@@ -187,12 +191,49 @@ logger.fine("unhandled tag: " + text);
         case "see":
             if (text.contains(rb.getString("token.see.exclude.1")) ||
                 text.contains(rb.getString("token.see.exclude.2"))) {
-logger.fine("ignore 3: " + dd.asXML());
+logger.log(Level.DEBUG, "ignore 3: " + dd.asXML());
                 return;
             }
-            replaceA(((Element) dd), true); // TODO no need to replace?
+            replaceAforSee(((Element) dd));
             text = tidyText(dd, true);
-            break;
+Debug.printf("--- %s", text);
+
+//--- somehow works
+//            String[] lines = text.split(", ");
+//            Arrays.stream(lines).forEach(l -> commentText.add("@see " + l));
+//---
+
+//--- problems ---
+            StringBuilder stack = new StringBuilder();
+            AtomicBoolean methodArgumentsStart = new AtomicBoolean();
+            String[] lines = text.split(", "); // TODO split method argument separator also
+            Arrays.stream(lines).forEach(l -> {
+Debug.printf("@@@: %s, %s, %s", l, methodArgumentsStart.get(), stack);
+                if (l.contains("(")) {
+                    if (!l.contains(")")) {
+                        assert stack.isEmpty() : "stack is not empty";
+                        assert !methodArgumentsStart.get() : "flag is true";
+                        methodArgumentsStart.set(true);
+                        stack.append(l);
+                        return;
+                    }
+                }
+                if (methodArgumentsStart.get()) {
+                    assert !stack.isEmpty() : "stack is empty";
+                    stack.append(l);
+                    return;
+                }
+                if (l.contains(")")) {
+                    stack.append(l);
+                    commentText.add("@see " + stack);
+                    stack.setLength(0);
+                    methodArgumentsStart.set(false);
+                    return;
+                }
+                commentText.add("@see " + l);
+            });
+//--- problems ---
+            return;
         case "return":
             replaceA(((Element) dd), true);
             text = tidyText(dd, true);
@@ -222,9 +263,9 @@ logger.fine("ignore 3: " + dd.asXML());
         return j;
     }
 
-    /** Processes A */
+    /** A tag to "@link" */
     private String processA(Node a) {
-logger.fine("A: " + a.asXML());
+logger.log(Level.DEBUG, "A: " + a.asXML());
         String href = a.valueOf("@href");
         if ((href.startsWith("http") || href.startsWith("../")) &&
                 href.replace(".html#", ".").contains(a.getText().replaceAll("\\([\\w$_\\.,\\s\\[\\]]*\\)", ""))) {
@@ -232,6 +273,19 @@ logger.fine("A: " + a.asXML());
             return "{@link " + link.replace("$", ".") + "}";
         } else {
             return a.asXML().replaceAll("^\\s*", "").replaceAll("\\s*$", "");
+        }
+    }
+
+    /** A tag to for "@see" */
+    private String processAforSee(Node a) {
+logger.log(Level.DEBUG, "A: " + a.asXML());
+        String href = a.valueOf("@href");
+        if ((href.startsWith("http") || href.startsWith("../")) &&
+                href.replace(".html#", ".").contains(a.getText().replaceAll("\\([\\w$_\\.,\\s\\[\\]]*\\)", ""))) {
+            String link = hrefToLink(href);
+            return link.replace("$", ".");
+        } else {
+            return href;
         }
     }
 
@@ -285,7 +339,7 @@ logger.fine("A: " + a.asXML());
     protected void determineComment(Type t, List<Node> allNodes, List<String> commentText) {
         for (int i = 0; (allNodes != null) && (i < allNodes.size()); i++) {
             Node node = allNodes.get(i);
-logger.finer("node: " + (node.getName() == null ? "TEXT" : node.getName()) + ": " + node.asXML());
+logger.log(Level.TRACE, "node: " + (node.getName() == null ? "TEXT" : node.getName()) + ": " + node.asXML());
 
             if (node.getNodeType() == Node.ELEMENT_NODE) {
                 if ("DT".equals(node.getName())) {
@@ -312,7 +366,7 @@ logger.finer("node: " + (node.getName() == null ? "TEXT" : node.getName()) + ": 
                     // TODO this makes unexpected new lines
                     commentText.add(processA(node));
                 } else {
-logger.fine("unhandled node: " + node.getName());
+logger.log(Level.DEBUG, "unhandled node: " + node.getName());
                     replaceA(((Element) node), true);
                     String text = node.asXML();
                     String[] lines = text.split("\\n");
@@ -325,10 +379,10 @@ logger.fine("unhandled node: " + node.getName());
                 if (text.contains(rb.getString("token.comment.exclude.1")) ||
                     text.contains(rb.getString("token.comment.exclude.2"))) {
                     if (i + 1 < allNodes.size() && "A".equals(allNodes.get(i + 1).getName())) {
-logger.fine("ignore 1.1: " + text + allNodes.get(i + 1).asXML());
+logger.log(Level.DEBUG, "ignore 1.1: " + text + allNodes.get(i + 1).asXML());
                         i++;
                     } else {
-logger.fine("ignore 1.2: " + text);
+logger.log(Level.DEBUG, "ignore 1.2: " + text);
                     }
                 } else {
                     if (!text.isEmpty()) {
@@ -339,7 +393,7 @@ logger.fine("ignore 1.2: " + text);
                     }
                 }
             } else {
-logger.fine("ignore 5: " + node.asXML());
+logger.log(Level.DEBUG, "ignore 5: " + node.asXML());
             }
         }
     }
@@ -352,15 +406,16 @@ logger.fine("ignore 5: " + node.asXML());
                 boolean ignore = false;
                 if ("A".equals(node.getName())) {
                     int index = nodes.indexOf(node);
-logger.finer("index: " + index);
+logger.log(Level.TRACE, "index: " + index);
                     if (index > 0) {
                         Node before = nodes.get(index - 1);
-logger.finer("before: " + before.asXML());
+logger.log(Level.TRACE, "before: " + before.asXML());
                         if (before.getNodeType() == Node.TEXT_NODE && (
                             before.getText().contains(rb.getString("token.comment.exclude.1")) ||
-                            before.getText().contains(rb.getString("token.comment.exclude.2")))) {
+                            before.getText().contains(rb.getString("token.comment.exclude.2"))
+                        )) {
                             ignore = true;
-logger.finer("ignore 1.0: " + before.getText() + node.asXML());
+logger.log(Level.TRACE, "ignore 1.0: " + before.getText() + node.asXML());
                         }
                     }
                     if (!ignore) {
@@ -371,8 +426,40 @@ logger.finer("ignore 1.0: " + before.getText() + node.asXML());
                     }
                 } else {
                     if (recursive) {
-                        replaceA(((Element) node), true);
+                        replaceA((Element) node, true);
                     }
+                }
+            }
+        }
+        return nodes;
+    }
+
+    /** replace a tag fot @see tag */
+    protected List<Node> replaceAforSee(Element element) {
+        List<Node> nodes = element.content();
+        for (Node node : nodes) {
+            if (node.getNodeType() == Node.ELEMENT_NODE) {
+                boolean ignore = false;
+                if ("A".equals(node.getName())) {
+                    int index = nodes.indexOf(node);
+                    logger.log(Level.TRACE, "index: " + index);
+                    if (index > 0) {
+                        Node before = nodes.get(index - 1);
+                        logger.log(Level.TRACE, "before: " + before.asXML());
+                        if (before.getNodeType() == Node.TEXT_NODE && (
+                                before.getText().contains(rb.getString("token.comment.exclude.1")) ||
+                                before.getText().contains(rb.getString("token.comment.exclude.2"))
+                        )) {
+                            ignore = true;
+                            logger.log(Level.TRACE, "ignore 1.0: " + before.getText() + node.asXML());
+                        }
+                    }
+                    if (!ignore) {
+                        String string = processAforSee(node);
+                        nodes.set(nodes.indexOf(node), new DefaultText(string));
+                    }
+                } else {
+                    replaceAforSee((Element) node);
                 }
             }
         }
@@ -533,7 +620,7 @@ logger.finer("ignore 1.0: " + before.getText() + node.asXML());
             String fieldName = constantNode.valueOf(xpaths[1]);
             String constantValue = constantNode.valueOf(xpaths[2]);
 
-            //logger.fine( typeName + "#" + fieldName +"=" +constantValue );
+            //logger.log(Level.DEBUG,  typeName + "#" + fieldName +"=" +constantValue );
             Type type = types.get(typeName);
 
             if (type == null) {
@@ -564,7 +651,7 @@ logger.finer("ignore 1.0: " + before.getText() + node.asXML());
      *
      * @return DOCUMENT ME!
      */
-    private Object determineConstantValue(String typeName, String constantvalue) {
+    private static Object determineConstantValue(String typeName, String constantvalue) {
         //( Boolean, Byte, Char, Double, Float, Integer, Long, Short )
         Object value = null;
 
@@ -828,7 +915,7 @@ logger.finer("ignore 1.0: " + before.getText() + node.asXML());
                 currentWord += ch;
             } else if(inTypeParamStackCount == 0 && delimeters.indexOf(ch) >= 0) {
                 // at a word delimeter
-                if(!"".equals(currentWord)) {
+                if(!currentWord.isEmpty()) {
                     words.add(currentWord);
                     currentWord = "";
                 }
@@ -837,7 +924,7 @@ logger.finer("ignore 1.0: " + before.getText() + node.asXML());
             }
         }
 
-        if(!"".equals(currentWord))
+        if(!currentWord.isEmpty())
             words.add(currentWord);
 
         return(words);
@@ -916,10 +1003,10 @@ if (fieldList == null || fieldList.isEmpty()) {
  // if jdk supported xpath2.0, we could use regex for xpath
  if (rb.getLocale().equals(Locale.JAPANESE)) {
   if (!fieldsXpath.equals(fieldsXpath.replace("サマリー", "概要"))) {
-   logger.warning("no fields: " + fieldsXpath);
+   logger.log(Level.WARNING, "no fields: " + fieldsXpath);
    fieldsXpath = fieldsXpath.replace("サマリー", "概要");
    fieldList = typeXml.selectNodes(fieldsXpath);
-   logger.fine("fields: " + fieldList.size());
+   logger.log(Level.DEBUG, "fields: " + fieldList.size());
   }
  }
 }
@@ -934,7 +1021,7 @@ if (fieldList == null || fieldList.isEmpty()) {
 
             String fieldtypeParam = convertNodesToString(fieldtypeNode);
 
-//            logger.fine("fieldtype: " + fieldtypeParam);
+//            logger.log(Level.DEBUG, "fieldtype: " + fieldtypeParam);
             Parameter temp = determineParameter(type, fieldtypeParam, false);
             field.setType(temp.getType());
             field.setArray(temp.isArray());
@@ -946,7 +1033,7 @@ if (fieldList == null || fieldList.isEmpty()) {
             Element fieldNameNode = (Element) fieldNode.selectSingleNode(nameXpath);
             String fieldName = fieldNameNode.getText();
 
-//            logger.fine("fieldname: " + fieldName);
+//            logger.log(Level.DEBUG, "fieldname: " + fieldName);
             field.setName(fieldName);
         }
     }
@@ -971,7 +1058,7 @@ if (fieldList == null || fieldList.isEmpty()) {
             Node innerTypeNode = innerTypeNodes.get(i);
 
             String innerTypeName = convertNodesToString(innerTypeNode.selectSingleNode(nameXpath));
-logger.fine(innerTypeName);
+logger.log(Level.DEBUG, innerTypeName);
 
             Type innerType = type.createInnerType();
             innerType.setTypeName(innerTypeName);
@@ -1004,7 +1091,7 @@ logger.fine(innerTypeName);
             Element enumConstNameNode = (Element) enumConstNode.selectSingleNode(nameXpath);
             String enumConstName = enumConstNameNode.getText();
 
-            //logger.fine( "enumConstName: " + enumConstName );
+            //logger.log(Level.DEBUG,  "enumConstName: " + enumConstName );
             enumConst.setName(enumConstName);
         }
     }
@@ -1065,10 +1152,10 @@ if (methodList == null || methodList.isEmpty()) {
  // if jdk supported xpath2.0, we could use regex for xpath
  if (rb.getLocale().equals(Locale.JAPANESE)) {
   if (!constructorsXpath.equals(constructorsXpath.replace("サマリー", "概要"))) {
-   logger.warning("no constructors: " + constructorsXpath);
+   logger.log(Level.WARNING, "no constructors: " + constructorsXpath);
    constructorsXpath = constructorsXpath.replace("サマリー", "概要");
    methodList = typeXml.selectNodes(constructorsXpath);
-   logger.fine("constructors: " + methodList.size());
+   logger.log(Level.DEBUG, "constructors: " + methodList.size());
   }
  }
 }
@@ -1088,14 +1175,14 @@ if (methodList == null || methodList.isEmpty()) {
         Element methodNameElement = (Element) paramlistNodes.get(0); // link in the same file
         method.setName(methodNameElement.getText());
 
-        //logger.fine(" methodname: " + method.getMethodName());
+        //logger.log(Level.DEBUG, " methodname: " + method.getMethodName());
         StringBuilder methodParams = new StringBuilder();
 
         for (int paramIdx = 1; paramIdx < paramlistNodes.size(); paramIdx++) {
             //expect the methodName in the first parameter, so skip it
             Node paramNode = paramlistNodes.get(paramIdx);
 
-            // logger.fine( paramNode.getNodeTypeName()+" "+paramNode.getStringValue() );
+            // logger.log(Level.DEBUG,  paramNode.getNodeTypeName()+" "+paramNode.getStringValue() );
             // need to combine method description into a single text which can then
             // be parsed easily. TypeVariables tend to have length 1 ( E, V, K etc. ) which can easily match one character of the link to the generic parent
             if (paramNode.getNodeType() == Node.ELEMENT_NODE && "A".equals(paramNode.getName()) && paramNode.getText().length() > 1 && paramNode.valueOf("@href").contains(paramNode.getText())) {
@@ -1352,10 +1439,10 @@ if (methodList == null || methodList.isEmpty()) {
  // if jdk supported xpath2.0, we could use regex for xpath
  if (rb.getLocale().equals(Locale.JAPANESE)) {
   if (!methodXpath.equals(methodXpath.replace("サマリー", "概要"))) {
-   logger.warning("no methods: " + methodXpath);
+   logger.log(Level.WARNING, "no methods: " + methodXpath);
    methodXpath = methodXpath.replace("サマリー", "概要");
    methodList = typeXml.selectNodes(methodXpath);
-   logger.fine("methods: " + methodList.size());
+   logger.log(Level.DEBUG, "methods: " + methodList.size());
   }
  }
 }
@@ -1525,7 +1612,7 @@ if (methodList == null || methodList.isEmpty()) {
     };
 
     /** */
-    private boolean isDefaultJavadocUrl(String url) {
+    private static boolean isDefaultJavadocUrl(String url) {
         return Arrays.stream(defaultJavadocUrls).anyMatch(url::startsWith);
     }
 
@@ -1816,7 +1903,7 @@ if (methodList == null || methodList.isEmpty()) {
                 if (!combinedText.isEmpty()) {
                     List<String> words = tokenizeWordListWithTypeParameters(combinedText, " ,\t\n\r\f");
                     for (String typeName : words) {
-logger.finest("token: " + typeName);
+logger.log(Level.TRACE, "token: " + typeName);
                         t.addImplementsType(typeName);
                     }
                 }
@@ -1846,12 +1933,12 @@ logger.finest("token: " + typeName);
     /** determines language */
     protected boolean isLanguageOf(Locale locale) {
         // umm...
-logger.finer("lang: " + rb.getLocale().getLanguage());
+logger.log(Level.TRACE, "lang: " + rb.getLocale().getLanguage());
         return rb.getLocale().getLanguage().equals(locale.getLanguage());
     }
 
     /** version comparator like 1.8.3 */
-    protected static VersionComparator versionComparator = new VersionComparator();
+    protected static final VersionComparator versionComparator = new VersionComparator();
 
     /** */
     public boolean isSuitableVersion(String version) {
@@ -1919,7 +2006,7 @@ logger.finer("lang: " + rb.getLocale().getLanguage());
     /** check an url (including local path) is exist or not */
     private static boolean exists(String url) {
         URI uri;
-        if (!url.startsWith("http:")) {
+        if (!url.startsWith("http:") && !url.startsWith("https:")) {
             return Files.exists(Paths.get(url));
         } else {
             try {
@@ -1939,14 +2026,14 @@ logger.finer("lang: " + rb.getLocale().getLanguage());
      */
     private static InputSource getInputSource(String url) throws IOException {
         URI uri = null;
-        if (!url.startsWith("http:")) {
+        if (!url.startsWith("http:") && !url.startsWith("https:")) {
             uri = Paths.get(url).toUri();
         } else {
             uri = URI.create(url);
         }
         InputSource is = new InputSource(uri.toURL().openStream());
         String encoding = System.getProperty("codavaj.file.encoding", System.getProperty("file.encoding"));
-logger.finer("encoding: " + encoding);
+logger.log(Level.TRACE, "encoding: " + encoding);
         is.setEncoding(encoding);
         return is;
     }
@@ -1974,7 +2061,7 @@ logger.finer("encoding: " + encoding);
                 String lang = langNode.getText();
 
                 rb = ResourceBundle.getBundle("token", new Locale(lang));
-logger.info("lang >6: " + rb.getLocale().getLanguage());
+logger.log(Level.INFO, "lang >6: " + rb.getLocale().getLanguage());
 
                 String versionText = document.selectSingleNode("//comment()[contains(., \"Generated by javadoc\")]").getText();
                 int firstBracket = versionText.indexOf('(');
@@ -1984,13 +2071,13 @@ logger.info("lang >6: " + rb.getLocale().getLanguage());
             } else {
                 // w/o lang maybe v6
                 String language = System.getProperty("codavaj.language");
-logger.info("language: " + language);
+logger.log(Level.INFO, "language: " + language);
                 if (language != null) {
                     rb = ResourceBundle.getBundle("token", new Locale(language));
                 } else {
                     rb = ResourceBundle.getBundle("token");
                 }
-logger.info("lang =6: " + rb.getLocale().getLanguage());
+logger.log(Level.INFO, "lang =6: " + rb.getLocale().getLanguage());
 
                 parserUtil = new ParserUtils();
             }
@@ -2003,7 +2090,7 @@ logger.info("lang =6: " + rb.getLocale().getLanguage());
             parserUtil.classes = parserUtil.getAllFqTypenames(allClasses);
 
             parserUtil.javadocDirName = dir;
-logger.fine("parser: " + parserUtil.getClass().getName());
+logger.log(Level.DEBUG, "parser: " + parserUtil.getClass().getName());
             return parserUtil;
         } catch (SAXException e) {
             throw new IllegalStateException(e);
@@ -2059,7 +2146,7 @@ logger.fine("parser: " + parserUtil.getClass().getName());
         } catch (SAXException e) {
             throw new IllegalStateException(e);
         } catch (Exception e) {
-e.printStackTrace();
+            logger.log(Level.ERROR, e.getMessage(), e);
             throw new ParseException(typeXml.asXML(), e);
         }
     }
@@ -2077,6 +2164,8 @@ e.printStackTrace();
             Document allConstants = loadHtmlAsDom(getInputSource(allConstantsFilename));
 
             determineConstants(allConstants, maps, lenient);
+        } catch (FileNotFoundException e) {
+Debug.println("accept not found???"); // TODO
         } catch (SAXException e) {
             throw new IllegalStateException(e);
         }
@@ -2125,7 +2214,7 @@ e.printStackTrace();
         DOMReader xmlReader = new DOMReader();
         Document result = xmlReader.read(parser.getDocument());
 
-//        logger.info("XML " + prettyPrint(result));
+//        logger.log(Level.INFO, "XML " + prettyPrint(result));
         return result;
     }
 
@@ -2159,11 +2248,11 @@ e.printStackTrace();
         parser.parse(html);
 
         //String html = new String(baos.toByteArray(), "UTF-8");
-        //logger.info(html);
+        //logger.log(Level.INFO, html);
         DOMReader xmlReader = new DOMReader();
         Document result = xmlReader.read(parser.getDocument());
 
-        //logger.info("XML " + prettyPrint(result));
+        //logger.log(Level.INFO, "XML " + prettyPrint(result));
         return result;
     }
 
@@ -2196,7 +2285,7 @@ e.printStackTrace();
     }
 
     /** */
-    protected FullyQualifiedNameMap fqnm = new FullyQualifiedNameMap();
+    protected final FullyQualifiedNameMap fqnm = new FullyQualifiedNameMap();
 
     /** */
     public FullyQualifiedNameMap getFullyQualifiedNameMap() {

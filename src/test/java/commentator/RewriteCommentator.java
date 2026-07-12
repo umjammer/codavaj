@@ -18,14 +18,14 @@ import org.codavaj.process.docparser.DocParser;
 import org.codavaj.type.Type;
 import org.codavaj.type.TypeFactory;
 
+import org.openrewrite.ExecutionContext;
+import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.java.JavaParser;
+import org.openrewrite.java.JavaVisitor;
+import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
+
 import com.google.common.collect.Streams;
-import com.netflix.rewrite.ast.Tr.CompilationUnit;
-import com.netflix.rewrite.ast.Tr.Empty;
-import com.netflix.rewrite.ast.Tr.MethodDecl;
-import com.netflix.rewrite.ast.Tr.VariableDecls;
-import com.netflix.rewrite.ast.visitor.AstVisitor;
-import com.netflix.rewrite.parse.OracleJdkParser;
-import com.netflix.rewrite.parse.Parser;
 import vavi.util.Debug;
 
 
@@ -44,7 +44,7 @@ public class RewriteCommentator {
     public TypeFactory analyze(String javadocdir, List<String> externalLinks) throws Exception {
 Debug.println("analyze start: " + packageFilter);
         DocParser dp = new DocParser();
-        dp.setJavadocClassName(packageFilter + "(\\.[\\w]+)*\\.[A-Z]\\w+$");
+        dp.setJavadocClassName(packageFilter + "([\\w]+\\.)*[A-Z]\\w+$");
         dp.setJavadocDirName(javadocdir);
         dp.setExternalLinks(externalLinks);
         dp.addProgressListener(System.err::println);
@@ -78,91 +78,90 @@ Debug.println("RewriteCommentator: " + args[0]);
 
         TypeFactory tf = analyze(javadocDir, el);
 
-        Parser parser = new OracleJdkParser();
+        JavaParser parser = JavaParser.fromJavaVersion().build();
+        ExecutionContext ctx = new InMemoryExecutionContext(t -> Debug.println(t.getMessage()));
 
         for (Type type : tf.getTypes()) {
-
             Path sourcePath = Paths.get(sourceDir, type.getSourceFilename());
             if (!Files.exists(sourcePath)) {
-System.err.println("SK: " + sourcePath);
+                System.err.println("SK: " + sourcePath);
                 continue;
             }
 
-            CompilationUnit unit = parser.parse(new String(Files.readAllBytes(sourcePath)));
+            List<J.CompilationUnit> cus = parser.parse(Files.readString(sourcePath))
+                    .map(J.CompilationUnit.class::cast)
+                    .toList();
+            if (cus.isEmpty()) continue;
+            J.CompilationUnit unit = cus.get(0);
 
-            new AstVisitor<Void>((Void) null) {
-
+            unit = (J.CompilationUnit) new JavaVisitor<ExecutionContext>() {
                 @Override
-                public Void visitMethod(MethodDecl n) {
+                public J visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext p) {
+                    J.MethodDeclaration mDecl = (J.MethodDeclaration) super.visitMethodDeclaration(method, p);
 
-                        type.getMethod(getSignatureString(n)).ifPresent(m -> Streams.zip(m.getParameterList().stream(), n.getParams().getParams().stream(),
-                                Pair::new
-                        ).filter(p -> {
-                            if (p.b instanceof Empty) {
-                                return false;
-                            } else if (p.b instanceof VariableDecls) {
-                                // parameter must have one variable
-                                String name = ((VariableDecls) p.b).getVars().get(0).getSimpleName();
-                                return !p.a.getName().equals(name);
-                            } else {
-System.err.println("?1: " + p.b);
-                                return false;
-                            }
-                        }).forEach(p -> {
-                            String name = ((VariableDecls) p.b).getVars().get(0).getSimpleName();
-System.err.println("RN: " + "PARAM: " + name + " -> " + p.a.getName() + " \t\t/ " + getSignatureString(n));
-                            // TODO this only rename a parameter name...
-                            String diff = unit.refactor().changeFieldName((VariableDecls) p.b, p.a.getName()).diff();
-System.out.println(diff);
-                        }));
+                    type.getMethod(getSignatureString(mDecl)).ifPresent(m -> Streams.zip(
+                            m.getParameterList().stream(),
+                            mDecl.getParameters().stream(),
+                            Pair::new
+                    ).filter(pair -> {
+                        if (pair.b instanceof J.Empty) {
+                            return false;
+                        } else if (pair.b instanceof J.VariableDeclarations) {
+                            String name = ((J.VariableDeclarations) pair.b).getVariables().get(0).getSimpleName();
+                            return !pair.a.getName().equals(name);
+                        } else {
+                            System.err.println("?1: " + pair.b);
+                            return false;
+                        }
+                    }).forEach(pair -> {
+                        String oldName = ((J.VariableDeclarations) pair.b).getVariables().get(0).getSimpleName();
+                        System.err.println("RN: " + "PARAM: " + oldName + " -> " + pair.a.getName() + " \t\t/ " + getSignatureString(mDecl));
+                        
+                        // Note: In OpenRewrite, renaming a parameter usually involves a separate RenameVariable visitor 
+                        // to update all references in the method body.
+                    }));
 
-                    return null;
+                    return mDecl;
                 }
 
                 /** */
-                String getSignatureString(MethodDecl n) {
-                    StringBuilder sb = new StringBuilder(n.getName().getSimpleName());
+                String getSignatureString(J.MethodDeclaration n) {
+                    StringBuilder sb = new StringBuilder(n.getSimpleName());
                     sb.append("(");
-                    n.getParams().getParams().forEach(p -> {
-//System.err.println("MP: "+ p);
-                        if (p instanceof Empty) {
-                        } else if (p instanceof VariableDecls) {
-                            com.netflix.rewrite.ast.Type t = ((VariableDecls) p).getTypeExpr().getType();
-                            sb.append(getSignatureString(t));
+                    n.getParameters().forEach(p -> {
+                        if (p instanceof J.VariableDeclarations) {
+                            JavaType t = ((J.VariableDeclarations) p).getType();
+                            sb.append(getSignatureStringFromJavaType(t));
                         }
                     });
                     sb.append(")");
-                    if (n.getReturnTypeExpr() != null) { // constructor
-//System.err.println("MR: "+ n.getReturnTypeExpr());
-                        com.netflix.rewrite.ast.Type t = n.getReturnTypeExpr().getType();
-                        sb.append(getSignatureString(t));
+                    if (n.getReturnTypeExpression() != null) {
+                        JavaType t = n.getReturnTypeExpression().getType();
+                        sb.append(getSignatureStringFromJavaType(t));
                     }
-//System.err.println("SG: "+ sb.toString());
                     return sb.toString();
                 }
 
                 /** */
-                String getSignatureString(com.netflix.rewrite.ast.Type t) {
+                String getSignatureStringFromJavaType(JavaType t) {
                     String name = null;
-                    if (t instanceof com.netflix.rewrite.ast.Type.Primitive) {
-                        name = ((com.netflix.rewrite.ast.Type.Primitive) t).getKeyword();
-                    } else if (t instanceof com.netflix.rewrite.ast.Type.Class c) {
+                    if (t instanceof JavaType.Primitive) {
+                        name = ((JavaType.Primitive) t).getKeyword();
+                    } else if (t instanceof JavaType.FullyQualified c) {
                         name = c.getFullyQualifiedName();
                     } else {
-System.err.println("?2: " + t);
+                        System.err.println("?2: " + t);
                     }
                     return Type.getSignatureString(name);
                 }
-            }.visit(unit);
+            }.visit(unit, ctx);
 
             Path result = Paths.get(outputDir, type.getSourceFilename());
             if (!Files.exists(result.getParent())) {
                 Files.createDirectories(result.getParent());
             }
-System.err.println("WR: "+ result);
-            Files.write(result, unit.print().getBytes());
+            System.err.println("WR: " + result);
+            Files.write(result, unit.printAll().getBytes());
         }
     }
 }
-
-/* */

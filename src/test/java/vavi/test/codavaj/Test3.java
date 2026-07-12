@@ -33,5 +33,3 @@ public enum Test3 {
     Test3(int i) {
     }
 }
-
-/* */

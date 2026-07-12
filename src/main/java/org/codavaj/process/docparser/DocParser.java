@@ -16,11 +16,11 @@
 
 package org.codavaj.process.docparser;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.util.regex.Pattern;
 
 import org.codavaj.ProcessException;
@@ -37,7 +37,7 @@ import org.codavaj.type.TypeFactory;
  */
 public class DocParser implements Progressive<TypeFactory> {
 
-    private static final Logger logger = Logger.getLogger(DocParser.class.getName());
+    private static final Logger logger = System.getLogger(DocParser.class.getName());
 
     /**
      * directory to find javadoc root.
@@ -77,7 +77,7 @@ public class DocParser implements Progressive<TypeFactory> {
                 }
             }
         } catch (Exception e) {
-            logger.log(Level.SEVERE, "All class determination failed!", e);
+            logger.log(Level.ERROR, "All class determination failed!", e);
             throw new ProcessException(e);
         }
 
@@ -92,7 +92,7 @@ public class DocParser implements Progressive<TypeFactory> {
             try {
                 parserUtil.processType(type);
             } catch (Exception e) {
-                logger.severe("Class parsing failed on " + type.getTypeName());
+                logger.log(Level.ERROR, "Class parsing failed on " + type.getTypeName());
 errors.put(type, e);
 //                throw new ProcessException(e);
             }
@@ -109,7 +109,7 @@ errors.forEach((key, value) -> {
             //info( parserUtil.prettyPrint(allconstants));
             parserUtil.processConstant(typeFactory.getTypeMap(), javadocClassName != null);
         } catch (Exception e) {
-            logger.log(Level.SEVERE, "All constant determination failed!", e);
+            logger.log(Level.ERROR, "All constant determination failed!", e);
             throw new ProcessException(e);
         }
 

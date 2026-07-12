@@ -17,27 +17,29 @@
 package org.codavaj.type;
 
 import java.io.File;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Logger;
+
 
 /**
  * A reflection-like representation of java.lang.Class.
  */
 public class Type extends Modifiable implements Commentable {
 
-    private static final Logger logger = Logger.getLogger(Type.class.getName());
+    private static final Logger logger = System.getLogger(Type.class.getName());
 
     private String superType = null;
-    private List<String> implementsList = new ArrayList<>();
-    private List<Method> methodList = new ArrayList<>();
-    private List<Field> fieldList = new ArrayList<>();
-    private List<EnumConst> enumConstList = new ArrayList<>();
-    private List<Method> constructorList = new ArrayList<>();
+    private final List<String> implementsList = new ArrayList<>();
+    private final List<Method> methodList = new ArrayList<>();
+    private final List<Field> fieldList = new ArrayList<>();
+    private final List<EnumConst> enumConstList = new ArrayList<>();
+    private final List<Method> constructorList = new ArrayList<>();
     private List<String> comment = null;
-    private List<Type> innerTypeList = new ArrayList<>();
+    private final List<Type> innerTypeList = new ArrayList<>();
     private String typeName;
     private String typeParameters; // generics
     private Package pckg;
@@ -380,7 +382,7 @@ public class Type extends Modifiable implements Commentable {
      * @return a method if found, otherwise null.
      */
     public Method lookupMethodByName(String name, List<Parameter> params) {
-logger.finer(methodList.toString());
+logger.log(Level.TRACE, methodList.toString());
         for (Method m : methodList) {
 
             if (name.equals(m.getName())) {
@@ -432,7 +434,7 @@ logger.finer(methodList.toString());
 
     /** */
     public boolean isTypeParameter(String typeParameter) {
-        return typeParameters == null ? false : Arrays.stream(typeParameters.split("[\\s,<>]")).anyMatch(typeParameter::equals);
+        return typeParameters == null ? false : Arrays.asList(typeParameters.split("[\\s,<>]")).contains(typeParameter);
     }
 
     /**

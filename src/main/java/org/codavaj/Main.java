@@ -16,10 +16,11 @@
 
 package org.codavaj;
 
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.logging.Logger;
 
 import org.codavaj.process.docparser.DocParser;
 import org.codavaj.process.srcwriter.SrcWriter;
@@ -38,7 +39,7 @@ import org.codavaj.type.TypeFactory;
  */
 public class Main {
 
-    private static final Logger logger = Logger.getLogger(Main.class.getName());
+    private static final Logger logger = System.getLogger(Main.class.getName());
 
     private static final String usage_wget = "wget <url> <output-dir>";
     private static final String usage_parse = "codavaj <input-dir> <output-dir> {<external-link>}*";
@@ -86,14 +87,14 @@ public class Main {
             // "exec-maven-plugin" doesn't have "fork" option.
             // usually, use a jvmarg like "-Dcodavaj.file.encoding=MS932"
             System.setProperty("codavaj.file.encoding", args[3]);
-            logger.info("encoding: " + System.getProperty("codavaj.file.encoding"));
+            logger.log(Level.INFO, "encoding: " + System.getProperty("codavaj.file.encoding"));
         }
         if (args.length > 4) {
             // reluctantly, cause "exec-maven-plugin" cannot pass system properties as jvm arguments.
             // "exec-maven-plugin" doesn't have "fork" option.
             // usually, use a jvmarg like "-Dcodavaj.language=JAPANESE"
             System.setProperty("codavaj.language", args[4]);
-            logger.info("language: " + System.getProperty("codavaj.language"));
+            logger.log(Level.INFO, "language: " + System.getProperty("codavaj.language"));
         }
 
         // all subsequent arguments become external javadoc URL references

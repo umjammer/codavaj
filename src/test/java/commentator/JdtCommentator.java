@@ -50,7 +50,7 @@ public class JdtCommentator {
     public TypeFactory analyze(String javadocdir, List<String> externalLinks) throws Exception {
 Debug.println("analyze start: " + packageFilter);
         DocParser dp = new DocParser();
-        dp.setJavadocClassName(packageFilter + "(\\.[\\w]+)*\\.[A-Z]\\w+$");
+        dp.setJavadocClassName(packageFilter + "([\\w]+\\.)*[A-Z]\\w+$");
         dp.setJavadocDirName(javadocdir);
         dp.setExternalLinks(externalLinks);
         dp.addProgressListener(System.err::println);
@@ -204,7 +204,7 @@ System.err.println("IG: " + "METHOD: " + n.getName());
                 String getSignatureString(MethodDeclaration n) {
                     StringBuilder sb = new StringBuilder(n.getName().getIdentifier());
                     sb.append("(");
-                    n.parameters().forEach(p -> sb.append(Type.getSignatureString(tf.getFullyQualifiedName(SingleVariableDeclaration.class.cast(p).getType().toString()))));
+                    n.parameters().forEach(p -> sb.append(Type.getSignatureString(tf.getFullyQualifiedName(((SingleVariableDeclaration) p).getType().toString()))));
                     sb.append(")");
                     if (n.getReturnType2() != null) { // constructor
                         sb.append(Type.getSignatureString(tf.getFullyQualifiedName(n.getReturnType2().toString())));
@@ -229,5 +229,3 @@ System.err.println("WR: "+ result);
         }
     }
 }
-
-/* */

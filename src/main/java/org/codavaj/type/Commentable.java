@@ -34,7 +34,7 @@ public interface Commentable {
 
     /** @return with javadoc comment marker */
     default Optional<String> getCommentAsString() {
-        if (getComment() != null && getComment().size() > 0) {
+        if (getComment() != null && !getComment().isEmpty()) {
             StringBuilder sb = new StringBuilder("/**\n");
             for (String line : getComment()) {
                 sb.append(" * ");
@@ -50,7 +50,7 @@ public interface Commentable {
 
     /** @return without javadoc comment marker */
     default Optional<String> getInnerCommentAsString() {
-        if (getComment() != null && getComment().size() > 0) {
+        if (getComment() != null && !getComment().isEmpty()) {
             StringBuilder sb = new StringBuilder();
             for (String line : getComment()) {
                 sb.append(line);
@@ -62,5 +62,3 @@ public interface Commentable {
         }
     }
 }
-
-/* */

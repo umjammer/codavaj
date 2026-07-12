@@ -26,8 +26,8 @@ public class Method extends Modifiable implements Commentable {
     private String name;
     private String typeParameters; // generics, see http://java.sun.com/docs/books/jls/third_edition/html/classes.html#8.4.1
     private Parameter returnParameter; // ignore name
-    private List<Parameter> parameterList = new ArrayList<>();
-    private List<String> throwsList = new ArrayList<>();
+    private final List<Parameter> parameterList = new ArrayList<>();
+    private final List<String> throwsList = new ArrayList<>();
     private List<String> comment = null;
     private String defaultValue = null;
 
@@ -41,7 +41,7 @@ public class Method extends Modifiable implements Commentable {
             sb.append(p.toString());
             sb.append(", ");
         }
-        if (parameterList.size() > 0) {
+        if (!parameterList.isEmpty()) {
             sb.setLength(sb.length() - 2);
         }
         sb.append(")");

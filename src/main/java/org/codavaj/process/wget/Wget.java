@@ -19,9 +19,9 @@ package org.codavaj.process.wget;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.lang.System.Logger;
+import java.lang.System.Logger.Level;
 import java.util.Stack;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import org.codavaj.ProcessException;
 import org.codavaj.process.ProgressEvent;
@@ -35,12 +35,13 @@ import com.meterware.httpunit.WebLink;
 import com.meterware.httpunit.WebRequest;
 import com.meterware.httpunit.WebResponse;
 
+
 /**
  * DOCUMENT ME!
  */
 public class Wget implements Progressive<Void> {
 
-    private static final Logger logger = Logger.getLogger(LinkUtils.class.getName());
+    private static final Logger logger = System.getLogger(Wget.class.getName());
 
     private static final String CONST_INDEX_HTML = "index.html";
     private static final String CONST_INDEX_ALL_HTML = "index-all.html";
@@ -55,7 +56,7 @@ public class Wget implements Progressive<Void> {
     private boolean overwriteFiles = false;
     private int retryCount = 5;
     private long retryWait = 10000;
-    private LinkUtils linkUtil = new LinkUtils();
+    private final LinkUtils linkUtil = new LinkUtils();
 
     /**
      * Wget processes the project by downloading the javadoc tree and  saving
@@ -94,7 +95,7 @@ public class Wget implements Progressive<Void> {
             fetch.push(CONST_CONSTANTS_HTML);
             fetch.push(CONST_SERIALIZED_FORM_HTML);
 
-            while (fetch.size() > 0) {
+            while (!fetch.isEmpty()) {
                 getPage(wc, got, fetch);
             }
         } catch (Exception e) {
@@ -119,19 +120,19 @@ public class Wget implements Progressive<Void> {
             saveContent(relativePath, response);
 
             if (!HTML_CONTENT.equalsIgnoreCase(response.getContentType())) {
-                logger.fine("not html " + url);
+                logger.log(Level.DEBUG, "not html " + url);
 
                 return;
             }
 
-            logger.fine("The page " + relativePath + " contains "
+            logger.log(Level.DEBUG, "The page " + relativePath + " contains "
                 + response.getLinks().length + " links");
 
             if (response.getFrameNames() != null) {
                 // we have frames, so we need to put the link to each frame onto the
                 for (int i = 0; i < response.getFrameNames().length; i++) {
                     String framename = response.getFrameNames()[i];
-                    logger.fine("Frame " + framename);
+                    logger.log(Level.DEBUG, "Frame " + framename);
 
                     HTMLElement[] frame = response.getElementsWithName(framename);
 
@@ -141,7 +142,7 @@ public class Wget implements Progressive<Void> {
                         addRelativeUrl(url, src, got, fetch);
                     }
 
-                    logger.info(frame[0].toString());
+                    logger.log(Level.INFO, frame[0].toString());
                 }
             }
 
@@ -183,7 +184,7 @@ public class Wget implements Progressive<Void> {
                 lastException = e;
 
                 if (i < retryCount) {
-                    logger.fine("Failed to get page " + url + " ... retrying"
+                    logger.log(Level.DEBUG, "Failed to get page " + url + " ... retrying"
                         + e.getMessage());
                     Thread.sleep(retryWait);
                 }
@@ -202,18 +203,18 @@ public class Wget implements Progressive<Void> {
 
         if (got.contains(relativeUrl)) {
             // link will be retrieved
-            logger.fine("skipping fetched link " + relativeUrl);
+            logger.log(Level.DEBUG, "skipping fetched link " + relativeUrl);
         } else if (fetch.contains(relativeUrl)) {
-            logger.fine("skipping planned link " + relativeUrl);
+            logger.log(Level.DEBUG, "skipping planned link " + relativeUrl);
         } else {
-            logger.fine("adding link " + relativeUrl);
+            logger.log(Level.DEBUG, "adding link " + relativeUrl);
             fetch.push(relativeUrl);
         }
     }
 
     private void saveContent(String relativePath, WebResponse response)
         throws Exception {
-        logger.fine("saving " + relativePath);
+        logger.log(Level.DEBUG, "saving " + relativePath);
 
         // make sure the directory we want to write to exist
         String directoryName = linkUtil.relativeDirectoryOfLink(relativePath);
@@ -223,7 +224,7 @@ public class Wget implements Progressive<Void> {
 
         if (!directory.exists()) {
             if (!directory.mkdirs()) {
-                logger.warning("Unable to create directory " + fullDirName);
+                logger.log(Level.WARNING, "Unable to create directory " + fullDirName);
             }
         }
 
@@ -232,7 +233,7 @@ public class Wget implements Progressive<Void> {
         File outputFile = new File(fullFilename);
 
         if (outputFile.exists() && !overwriteFiles) {
-            logger.fine(fullFilename + " skipped since exists locally.");
+            logger.log(Level.DEBUG, fullFilename + " skipped since exists locally.");
 
             return;
         }
